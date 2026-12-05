@@ -10,7 +10,8 @@
     "./socket": "./socket/index.ts",
     "./utils": "./utils/index.ts",
     "./constants": "./constants/index.ts",
-    "./types": "./types/index.ts"
+    "./types": "./types/index.ts",
+    "./routing": "./routing/index.ts"
   },
   "scripts": {
     "build": "tsc",
@@ -29,6 +30,7 @@
   },
   "peerDependencies": {
     "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react-dom": "^19.2.8",
+    "react-router-dom": "^7.18.2"
   }
 }

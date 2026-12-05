@@ -1,6 +1,7 @@
 import { type ReactElement, useEffect } from 'react';
 
 import { useModal, useRoom, useRoomRole } from '@game/client-core/hooks';
+import { GamePlayRouter } from '@game/client-core/routing';
 import { emitGameEvent, getSocketId } from '@game/client-core/socket';
 
 import { EVENTS, ROOM_STATES } from '@game/shared/constants';
@@ -18,7 +19,7 @@ import PlayersSection from './components/PlayersSection.js';
 
 import styles from './Gameboard.module.css';
 
-export default function Gameboard(): ReactElement {
+function FarmGameboard(): ReactElement {
   const { currentRoom: rawCurrentRoom } = useRoom();
   const { isSpectator } = useRoomRole();
   const { showModal, closeModal } = useModal();
@@ -89,5 +90,16 @@ export default function Gameboard(): ReactElement {
 
       <EmoteFloatingContainer />
     </div>
+  );
+}
+
+export default function Gameboard(): ReactElement {
+  return (
+    <GamePlayRouter
+      activeRoute=""
+      routes={{
+        '': <FarmGameboard />,
+      }}
+    />
   );
 }

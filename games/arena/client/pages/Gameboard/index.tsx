@@ -1,6 +1,7 @@
 import { type ReactElement } from 'react';
 
 import { useRoom, useRoomRole } from '@game/client-core/hooks';
+import { GamePlayRouter } from '@game/client-core/routing';
 
 import { type Room } from '@game/game-arena/shared';
 
@@ -21,15 +22,15 @@ function GameboardContent(): ReactElement {
     return <></>;
   }
 
-  const isPreparationPhase = !isAllPlayersReady(currentRoom);
-
   return (
     <div className={styles.container}>
-      {isPreparationPhase ? (
-        <Preparation room={currentRoom} isSpectator={isSpectator} />
-      ) : (
-        <Fight room={currentRoom} isSpectator={isSpectator} />
-      )}
+      <GamePlayRouter
+        activeRoute={isAllPlayersReady(currentRoom) ? 'fight' : 'prepare'}
+        routes={{
+          prepare: <Preparation room={currentRoom} isSpectator={isSpectator} />,
+          fight: <Fight room={currentRoom} isSpectator={isSpectator} />,
+        }}
+      />
     </div>
   );
 }

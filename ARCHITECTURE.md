@@ -98,10 +98,17 @@ client (`GameConfig`) and server (`ServerGameModule`).
   - `registerLoader(gameId, loader)` – Dynamic `import()` of the plugin’s `GameConfig`
   - `loadConfig(gameId)` – Load and cache config
   - `getLazyGameboard(gameId)` – `React.lazy` wrapper around `config.GameboardPage`
-- **`GameContainer`** waits for room rejoin, then renders by `room.state` without changing the play URL:
+- **`GameContainer`** waits for room rejoin, then renders by `room.state`:
   - `idle` → navigate back to `/:gameId` lobby
   - `running` → Suspense-load `GameboardPage`
   - `finished` → `GameSummaryLayout` + plugin `GameSummary`
+- Play routes are nested below `/:gameId/play/*`. Plugins use
+  `GamePlayRouter` / `useGamePlayRouter` from `@game/client-core` so their
+  navigation remains scoped to `/{gameId}/play` and cannot escape with absolute
+  paths or `..`. Arena uses canonical `/arena/play/prepare` and
+  `/arena/play/fight` routes; stale or invalid child routes are replaced from
+  authoritative room state. Games with a single screen, such as Farm, keep the
+  bare `/{gameId}/play` route through the same router.
 - **`GameSubscriptions`** runs the plugin’s `useGameSubscriptions` hook (win event → confetti). Pre-game readiness, mid-game rematch, and post-game rematch votes use `RematchModal` in `apps/client` (driven by `room.vote`).
 
 ### Client Game Module Interface (`GameConfig`)
@@ -112,6 +119,8 @@ Each game’s `client/index.ts` exports a `GameConfig`:
 - `title(language)` / `shortDescription(language)` – Localized catalog copy
 - `rules: { key, label(language) }[]` – Lobby rule toggles (keys match server `GAME_RULES`)
 - `GameboardPage` – Root in-game UI
+- In-game multi-screen navigation – Use `GamePlayRouter` and
+  `useGamePlayRouter`; do not use raw React Router navigation from a plugin
 - `GameSummary` – Finished-state body (`{ room }`); mounted inside shared `GameSummaryLayout`
 - `HelpModal` – Game rules modal (uses shared `HelpModal` layout from client-core)
 - `useGameSubscriptions({ onCurrentUserWon })` – Socket listeners for that game’s state
