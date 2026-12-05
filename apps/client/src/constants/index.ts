@@ -1,3 +1,9 @@
+import {
+  getGamePlayPath,
+  isGamePlayPathname,
+  isGamePlayPathnameForGame,
+} from '@game/client-core/routing';
+
 export const LOCAL_STORAGE_KEY = {
   THEME: 'farm:theme',
   STATISTICS: 'farm:statistics',
@@ -6,7 +12,7 @@ export const LOCAL_STORAGE_KEY = {
 export const PATHS = {
   CATALOG: '/',
   GAME: '/:gameId',
-  GAME_BOARD: '/:gameId/play',
+  GAME_BOARD: '/:gameId/play/*',
 } as const;
 
 export function getCatalogPath(): string {
@@ -18,7 +24,7 @@ export function getGamePath(gameId: string): string {
 }
 
 export function getGameBoardPath(gameId: string): string {
-  return `/${gameId}/play`;
+  return getGamePlayPath(gameId);
 }
 
 export function getGameIdFromPathname(pathname: string): string | undefined {
@@ -31,8 +37,14 @@ export function isCatalogPathname(pathname: string): boolean {
 }
 
 export function isGameBoardPathname(pathname: string): boolean {
-  const segments = pathname.split('/').filter(Boolean);
-  return segments.length === 2 && segments[1] === 'play';
+  return isGamePlayPathname(pathname);
+}
+
+export function isGameBoardPathnameForGame(
+  pathname: string,
+  gameId: string
+): boolean {
+  return isGamePlayPathnameForGame(pathname, gameId);
 }
 
 export * from './theme.js';

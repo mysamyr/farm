@@ -27,6 +27,7 @@ import {
   getGameIdFromPathname,
   getGamePath,
   isCatalogPathname,
+  isGameBoardPathnameForGame,
   isGameBoardPathname,
 } from '../constants/index.js';
 
@@ -84,7 +85,12 @@ export function useRoomSubscriptions(): void {
           setRejoinSettled(true);
           if (res.room.state === ROOM_STATES.IDLE) {
             navigateIfNeeded(getGamePath(res.room.game), { replace: true });
-          } else {
+          } else if (
+            !isGameBoardPathnameForGame(
+              locationRef.current.pathname,
+              res.room.game
+            )
+          ) {
             navigateIfNeeded(getGameBoardPath(res.room.game), {
               replace: true,
             });
