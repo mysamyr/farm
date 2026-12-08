@@ -1,6 +1,8 @@
+import { ERROR, EVENTS } from '@game/shared/constants';
 import type {
   CoreClientToServerEvents,
   CoreServerToClientEvents,
+  SocketAck,
 } from '@game/shared/types';
 import { io, Socket } from 'socket.io-client';
 
@@ -21,6 +23,34 @@ export function getSocketId(): string | null {
 
 export function isSocketConnected(): boolean {
   return socket.connected;
+}
+
+function isSocketAck(value: unknown): value is SocketAck {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'ok' in value &&
+    typeof value.ok === 'boolean' &&
+    (!('error' in value) ||
+      value.error === undefined ||
+      Object.values(ERROR).some(error => error === value.error))
+  );
+}
+
+export async function leaveRoomAcknowledged(
+  roomId: string
+): Promise<SocketAck> {
+  if (!socket.connected) {
+    throw new Error('Cannot leave a room while disconnected');
+  }
+  // Optional ack callbacks in the protocol are not inferred by emitWithAck.
+  const response: unknown = await socket.volatile
+    .timeout(10_000)
+    .emitWithAck(EVENTS.ROOM_LEAVE, { roomId });
+  if (!isSocketAck(response)) {
+    throw new Error('Invalid room leave acknowledgment');
+  }
+  return response;
 }
 
 export function reconnectSocket(): void {

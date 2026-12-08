@@ -1,7 +1,6 @@
 import {
   ERROR,
   EVENTS,
-  GameId,
   NOTIFICATION_TYPES,
   ROOM_STATES,
   VALIDATION,
@@ -68,33 +67,18 @@ const createRoomHandler =
       game: req.game,
     });
 
-    if (!req.game || !GameId[req.game]) {
-      if (ack) {
-        ack({
-          ok: false,
-          error: ERROR.GAME_NOT_FOUND,
-        });
-      }
+    if (!req.game || !gameRegistry.has(req.game)) {
+      ack?.({ ok: false, error: ERROR.GAME_NOT_FOUND });
       return;
     }
 
     if (!socket.data.player.name) {
-      if (ack) {
-        ack({
-          ok: false,
-          error: ERROR.NO_USERNAME,
-        });
-      }
+      ack?.({ ok: false, error: ERROR.NO_USERNAME });
       return;
     }
 
     if (getActiveRoom(socket.id)) {
-      if (ack) {
-        ack({
-          ok: false,
-          error: ERROR.ALREADY_IN_ROOM,
-        });
-      }
+      ack?.({ ok: false, error: ERROR.ALREADY_IN_ROOM });
       return;
     }
 
@@ -117,12 +101,7 @@ const createRoomHandler =
     }
 
     if (listRooms().some(r => r.game === req.game && r.name === name)) {
-      if (ack) {
-        ack({
-          ok: false,
-          error: ERROR.ROOM_NAME_TAKEN,
-        });
-      }
+      ack?.({ ok: false, error: ERROR.ROOM_NAME_TAKEN });
       return;
     }
 
@@ -130,7 +109,7 @@ const createRoomHandler =
     room.players.push(createRoomPlayer(socket.data.player));
     void socket.join(room.id);
     updateRoomsList(io);
-    if (ack) ack({ ok: true });
+    ack?.({ ok: true });
   };
 
 const updateRoomHandler =
@@ -142,15 +121,15 @@ const updateRoomHandler =
     });
     const room = getRoomById(req.roomId);
     if (!room) {
-      if (ack) ack({ ok: false, error: ERROR.ROOM_NOT_FOUND });
+      ack?.({ ok: false, error: ERROR.ROOM_NOT_FOUND });
       return;
     }
     if (room.state !== ROOM_STATES.IDLE) {
-      if (ack) ack({ ok: false, error: ERROR.GAME_IN_PROGRESS });
+      ack?.({ ok: false, error: ERROR.GAME_IN_PROGRESS });
       return;
     }
     if (socket.id !== room.ownerId) {
-      if (ack) ack({ ok: false, error: ERROR.NOT_OWNER });
+      ack?.({ ok: false, error: ERROR.NOT_OWNER });
       return;
     }
 
@@ -161,7 +140,7 @@ const updateRoomHandler =
         nextNameLength < VALIDATION.ROOM_NAME.MIN_LENGTH ||
         nextNameLength > VALIDATION.ROOM_NAME.MAX_LENGTH
       ) {
-        if (ack) ack({ ok: false, error: ERROR.INVALID_ROOM_NAME });
+        ack?.({ ok: false, error: ERROR.INVALID_ROOM_NAME });
         return;
       }
 
@@ -182,7 +161,7 @@ const updateRoomHandler =
       rules: req.rules,
     });
     updateRoomsList(io);
-    if (ack) ack({ ok: true });
+    ack?.({ ok: true });
   };
 
 const joinRoomHandler =
@@ -195,11 +174,11 @@ const joinRoomHandler =
 
     const room = getRoomById(req.roomId);
     if (!room) {
-      if (ack) ack({ ok: false, error: ERROR.ROOM_NOT_FOUND });
+      ack?.({ ok: false, error: ERROR.ROOM_NOT_FOUND });
       return;
     }
     if (room.state !== ROOM_STATES.IDLE) {
-      if (ack) ack({ ok: false, error: ERROR.GAME_IN_PROGRESS });
+      ack?.({ ok: false, error: ERROR.GAME_IN_PROGRESS });
       return;
     }
     if (getActiveRoom(socket.id)) {
@@ -207,7 +186,7 @@ const joinRoomHandler =
       return;
     }
     if (room.blacklist.includes(socket.data.userId)) {
-      if (ack) ack({ ok: false, error: ERROR.PLAYER_KICKED });
+      ack?.({ ok: false, error: ERROR.PLAYER_KICKED });
       return;
     }
     if (room.isProtected && req.password !== getRoomPassword(room.id)) {
@@ -216,11 +195,11 @@ const joinRoomHandler =
     }
     const gameConfig = gameRegistry.getConfig(room.game);
     if (room.players.length >= gameConfig.maxPlayers) {
-      if (ack) ack({ ok: false, error: ERROR.ROOM_FULL });
+      ack?.({ ok: false, error: ERROR.ROOM_FULL });
       return;
     }
     if (checkIfPlayerAlreadyInRoom(room, socket)) {
-      if (ack) ack({ ok: false, error: ERROR.NAME_TAKEN });
+      ack?.({ ok: false, error: ERROR.NAME_TAKEN });
       return;
     }
 
@@ -233,7 +212,7 @@ const joinRoomHandler =
     });
 
     updateRoomsList(io);
-    if (ack) ack({ ok: true });
+    ack?.({ ok: true });
 
     log(LogLevel.INFO, 'room:joined', {
       roomId: req.roomId,
@@ -288,7 +267,7 @@ const leaveRoomHandler =
 
     const room = getRoomById(req.roomId);
     if (!room) {
-      if (ack) ack({ ok: false, error: ERROR.ROOM_NOT_FOUND });
+      ack?.({ ok: false, error: ERROR.ROOM_NOT_FOUND });
       return;
     }
 
@@ -310,7 +289,7 @@ const leaveRoomHandler =
       data: socket.data.player.name,
     });
 
-    if (ack) ack({ ok: true });
+    ack?.({ ok: true });
   };
 
 const kickRoomHandler =
@@ -324,29 +303,29 @@ const kickRoomHandler =
 
     const room = getRoomById(req.roomId);
     if (!room) {
-      if (ack) ack({ ok: false, error: ERROR.ROOM_NOT_FOUND });
+      ack?.({ ok: false, error: ERROR.ROOM_NOT_FOUND });
       return;
     }
     if (room.ownerId !== socket.id) {
-      if (ack) ack({ ok: false, error: ERROR.NOT_OWNER });
+      ack?.({ ok: false, error: ERROR.NOT_OWNER });
       return;
     }
     if (req.playerId === room.ownerId || req.playerId === socket.id) {
-      if (ack) ack({ ok: false, error: ERROR.CANNOT_KICK });
+      ack?.({ ok: false, error: ERROR.CANNOT_KICK });
       return;
     }
     if (!room.players.some(p => p.id === req.playerId)) {
-      if (ack) ack({ ok: false, error: ERROR.PLAYER_NOT_FOUND });
+      ack?.({ ok: false, error: ERROR.PLAYER_NOT_FOUND });
       return;
     }
 
     const ok = kickPlayerFromRoom(io, room, req.playerId);
     if (!ok) {
-      if (ack) ack({ ok: false, error: ERROR.CANNOT_KICK });
+      ack?.({ ok: false, error: ERROR.CANNOT_KICK });
       return;
     }
 
-    if (ack) ack({ ok: true });
+    ack?.({ ok: true });
   };
 
 const closeRoomHandler =
@@ -359,15 +338,15 @@ const closeRoomHandler =
 
     const room = getRoomById(req.roomId);
     if (!room) {
-      if (ack) ack({ ok: false, error: ERROR.ROOM_NOT_FOUND });
+      ack?.({ ok: false, error: ERROR.ROOM_NOT_FOUND });
       return;
     }
     if (room.ownerId !== socket.id) {
-      if (ack) ack({ ok: false, error: ERROR.NOT_OWNER });
+      ack?.({ ok: false, error: ERROR.NOT_OWNER });
       return;
     }
     if (room.state === ROOM_STATES.RUNNING) {
-      if (ack) ack({ ok: false, error: ERROR.GAME_IN_PROGRESS });
+      ack?.({ ok: false, error: ERROR.GAME_IN_PROGRESS });
       return;
     }
 
@@ -384,7 +363,7 @@ const closeRoomHandler =
     }
     deleteRoom(room.id);
     updateRoomsList(io);
-    if (ack) ack({ ok: true });
+    ack?.({ ok: true });
 
     log(LogLevel.INFO, 'room:closed', { roomId: req.roomId });
   };
@@ -398,7 +377,7 @@ const rejoinRoomHandler =
 
     const room = getActiveRoom(socket.id);
     if (!room) {
-      if (ack) ack({ ok: false, error: ERROR.ROOM_NOT_FOUND });
+      ack?.({ ok: false, error: ERROR.ROOM_NOT_FOUND });
       return;
     }
 

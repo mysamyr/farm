@@ -14,6 +14,7 @@ import {
   GAME_RULES,
   type Player,
   type Room,
+  SKILLS,
   SkillId,
   SkillType,
 } from '../shared/index.js';
@@ -25,7 +26,6 @@ import {
 } from './engine.js';
 import {
   getActivePlayer,
-  getSkillById,
   isEliminated,
   isStunned,
   isValidSkillSelection,
@@ -147,7 +147,7 @@ const useSkillHandler = (
     return;
   }
 
-  const skill = getSkillById(skillId);
+  const skill = SKILLS[skillId];
   if (
     !skill ||
     (skill.type !== SkillType.active && skill.type !== SkillType.healing)

@@ -92,12 +92,21 @@ const translations: Record<LanguageCode, Translation> = {
       apiErrorOnCreatingRoom: 'Error creating room: ',
     },
     catalog: {
+      singlePlayer: 'Single player',
       title: 'Choose a game',
       roomsCount: (count: number): string =>
         count === 1 ? '1 room' : `${count} rooms`,
       playersRange: (min: number, max: number): string =>
         min === max ? `${min} players` : `${min}–${max} players`,
       empty: 'No games available right now.',
+    },
+    singlePlayer: {
+      leaveRoom:
+        'Leave your multiplayer room to start this single-player game?',
+      leaveAndPlay: 'Leave room and play',
+      leaveFailed:
+        'Could not leave the room. Check your connection and try again.',
+      statisticsFailed: 'Could not save this game result.',
     },
     siteRules: {
       title: 'Game Hub Rules',
@@ -308,6 +317,7 @@ const translations: Record<LanguageCode, Translation> = {
       apiErrorOnCreatingRoom: 'Помилка при створенні кімнати: ',
     },
     catalog: {
+      singlePlayer: 'Одиночна гра',
       title: 'Оберіть гру',
       roomsCount: (count: number): string => {
         const n = count % 10;
@@ -321,6 +331,14 @@ const translations: Record<LanguageCode, Translation> = {
       playersRange: (min: number, max: number): string =>
         min === max ? `${min} гравці` : `${min}–${max} гравців`,
       empty: 'Наразі немає доступних ігор.',
+    },
+    singlePlayer: {
+      leaveRoom:
+        'Залишити багатокористувацьку кімнату, щоб почати одиночну гру?',
+      leaveAndPlay: 'Залишити кімнату та грати',
+      leaveFailed:
+        'Не вдалося залишити кімнату. Перевірте з’єднання та спробуйте ще раз.',
+      statisticsFailed: 'Не вдалося зберегти результат гри.',
     },
     siteRules: {
       title: 'Правила Game Hub',

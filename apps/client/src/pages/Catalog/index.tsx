@@ -2,6 +2,7 @@ import { type ReactElement } from 'react';
 
 import { useLanguage, useRoom } from '@game/client-core/hooks';
 import { ROOM_STATES } from '@game/shared/constants';
+import { isMultiplayerGame } from '@game/shared/utils';
 
 import { useGames } from '../../hooks/index.js';
 
@@ -22,9 +23,12 @@ export default function CatalogPage(): ReactElement {
       ) : (
         <div className={styles.grid}>
           {games.map(game => {
-            const roomsCount = rooms.filter(
-              room => room.game === game.id && room.state === ROOM_STATES.IDLE
-            ).length;
+            const roomsCount = isMultiplayerGame(game)
+              ? rooms.filter(
+                  room =>
+                    room.game === game.id && room.state === ROOM_STATES.IDLE
+                ).length
+              : 0;
 
             return (
               <GameCard key={game.id} game={game} roomsCount={roomsCount} />

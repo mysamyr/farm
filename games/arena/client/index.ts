@@ -14,6 +14,7 @@ import { getArenaTranslations } from './i18n/index.js';
 import Gameboard from './pages/Gameboard/index.js';
 
 export const arenaConfig: GameConfig = {
+  mode: 'multiplayer',
   id: GameId.arena,
   maxPlayers: 4,
   minPlayers: 2,

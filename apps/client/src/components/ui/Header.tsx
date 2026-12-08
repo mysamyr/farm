@@ -18,6 +18,7 @@ import {
 import { emitEvent, getSocketId } from '@game/client-core/socket';
 import { resolveErrorMessage } from '@game/client-core/utils';
 import { EVENTS, ROOM_STATES } from '@game/shared/constants';
+import { isMultiplayerGame } from '@game/shared/utils';
 import { Link, useLocation } from 'react-router-dom';
 
 import {
@@ -62,7 +63,10 @@ export function Header({ additionalActions }: HeaderProps): ReactElement {
   const inGameT = translation.inGame;
   const helpModal = activeGame ? gameConfig?.HelpModal : SiteRulesModal;
   const isOnPlayRoute = isGameBoardPathname(location.pathname);
-  const isInRoom = isOnPlayRoute && !!currentRoom;
+  const isInRoom =
+    isOnPlayRoute &&
+    isMultiplayerGame(gameConfig) &&
+    currentRoom?.game === activeGame;
   const isRunningGame = isInRoom && currentRoom?.state === ROOM_STATES.RUNNING;
   const spectatorCount = currentRoom?.spectators.length ?? 0;
   const displayName = username.trim() || headerT.setName;

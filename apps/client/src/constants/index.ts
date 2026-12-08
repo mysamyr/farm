@@ -3,6 +3,8 @@ import {
   isGamePlayPathname,
   isGamePlayPathnameForGame,
 } from '@game/client-core/routing';
+import type { GameMetadata } from '@game/shared/types';
+import { isSinglePlayerGame } from '@game/shared/utils';
 
 export const LOCAL_STORAGE_KEY = {
   THEME: 'farm:theme',
@@ -25,6 +27,12 @@ export function getGamePath(gameId: string): string {
 
 export function getGameBoardPath(gameId: string): string {
   return getGamePlayPath(gameId);
+}
+
+export function getGameEntryPath(game: GameMetadata): string {
+  return isSinglePlayerGame(game)
+    ? getGameBoardPath(game.id)
+    : getGamePath(game.id);
 }
 
 export function getGameIdFromPathname(pathname: string): string | undefined {

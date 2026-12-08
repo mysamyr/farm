@@ -6,11 +6,20 @@ import type {
   BaseRules,
   GameActionPayload,
   GameMetadata,
+  MultiplayerGameMetadata,
   SocketAck,
   RoomRole,
 } from '@game/shared/types';
+import { isMultiplayerGame, isSinglePlayerGame } from '@game/shared/utils';
+
+import type { Router } from 'express';
 
 import type { AppServer } from '../types/index.js';
+
+export interface CatalogGameRegistration {
+  metadata: GameMetadata;
+  router?: Router;
+}
 
 /**
  * Server-side game module interface.
@@ -30,7 +39,7 @@ export interface ServerGameModule<
   };
 
   /** Game display metadata for client */
-  readonly metadata: GameMetadata;
+  readonly metadata: MultiplayerGameMetadata;
 
   /** Additional validation before game can start */
   canStartGame?: (room: TRoom) => boolean;
@@ -74,13 +83,49 @@ export interface ServerGameModule<
  */
 class GameRegistry {
   private modules = new Map<GameId, ServerGameModule>();
+  private catalog = new Map<GameId, CatalogGameRegistration>();
+
+  registerSinglePlayer(
+    registration: CatalogGameRegistration & {
+      metadata: Extract<GameMetadata, { mode: 'single-player' }>;
+    }
+  ): void {
+    if (!isSinglePlayerGame(registration.metadata)) {
+      throw new Error(
+        'Single-player registration requires single-player metadata'
+      );
+    }
+    this.registerCatalogEntry(registration);
+  }
+
+  private registerCatalogEntry(registration: CatalogGameRegistration): void {
+    const { id } = registration.metadata;
+    if (!Object.values(GameId).includes(id) || this.catalog.has(id)) {
+      throw new Error(`Invalid or duplicate game registration: "${id}"`);
+    }
+    this.catalog.set(id, registration);
+  }
+
+  getCatalogEntries(): CatalogGameRegistration[] {
+    return Array.from(this.catalog.values());
+  }
 
   /**
    * Register a game module.
    */
   register<TRoom extends BaseRoom, TPlayer extends BasePlayer>(
-    module: ServerGameModule<TRoom, TPlayer>
+    module: ServerGameModule<TRoom, TPlayer>,
+    router?: Router
   ): void {
+    if (
+      !isMultiplayerGame(module.metadata) ||
+      module.metadata.id !== module.gameId ||
+      module.config.minPlayers !== module.metadata.minPlayers ||
+      module.config.maxPlayers !== module.metadata.maxPlayers
+    ) {
+      throw new Error(`Invalid multiplayer registration: "${module.gameId}"`);
+    }
+    this.registerCatalogEntry({ metadata: module.metadata, router });
     this.modules.set(module.gameId, module as unknown as ServerGameModule);
   }
 
@@ -128,7 +173,7 @@ class GameRegistry {
    * Get all game metadata for client consumption.
    */
   getAllMetadata(): GameMetadata[] {
-    return Array.from(this.modules.values()).map(module => module.metadata);
+    return this.getCatalogEntries().map(entry => entry.metadata);
   }
 }
 

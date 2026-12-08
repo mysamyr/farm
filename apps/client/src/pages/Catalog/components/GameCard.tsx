@@ -2,9 +2,10 @@ import { type ReactElement } from 'react';
 
 import { useLanguage } from '@game/client-core/hooks';
 import type { GameMetadata } from '@game/shared/types';
+import { isSinglePlayerGame } from '@game/shared/utils';
 import { useNavigate } from 'react-router-dom';
 
-import { getGamePath } from '../../../constants/index.js';
+import { getGameEntryPath } from '../../../constants/index.js';
 import { useGameConfig } from '../../../hooks/index.js';
 
 import styles from './GameCard.module.css';
@@ -31,7 +32,7 @@ export default function GameCard({
       type="button"
       className={styles.card}
       onClick={() => {
-        void navigate(getGamePath(game.id));
+        void navigate(getGameEntryPath(game));
       }}
     >
       <div className={styles.bannerWrap}>
@@ -51,10 +52,19 @@ export default function GameCard({
           <p className={styles.description}>{description}</p>
         ) : null}
         <div className={styles.meta}>
-          <span>
-            {translation.catalog.playersRange(game.minPlayers, game.maxPlayers)}
-          </span>
-          <span>{translation.catalog.roomsCount(roomsCount)}</span>
+          {isSinglePlayerGame(game) ? (
+            <span>{translation.catalog.singlePlayer}</span>
+          ) : (
+            <>
+              <span>
+                {translation.catalog.playersRange(
+                  game.minPlayers,
+                  game.maxPlayers
+                )}
+              </span>
+              <span>{translation.catalog.roomsCount(roomsCount)}</span>
+            </>
+          )}
         </div>
       </div>
     </button>

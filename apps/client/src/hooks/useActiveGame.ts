@@ -3,9 +3,10 @@ import { useCallback, useMemo } from 'react';
 import { useRoom } from '@game/client-core/hooks';
 import { emitEvent } from '@game/client-core/socket';
 import { EVENTS, GameId, ROOM_STATES } from '@game/shared/constants';
+import { isMultiplayerGame } from '@game/shared/utils';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import { getGameIdFromPathname, getGamePath } from '../constants/index.js';
+import { getGameIdFromPathname, getGameEntryPath } from '../constants/index.js';
 import { useGamesStore } from '../store/index.js';
 
 export function useActiveGame(): {
@@ -44,13 +45,17 @@ export function useActiveGame(): {
 
   const setActiveGame = useCallback(
     (gameId: GameId): void => {
-      if (gameId !== activeGame) {
+      const game = games.find(candidate => candidate.id === gameId);
+      if (!game) {
+        throw new Error(`Unknown game: "${gameId}"`);
+      }
+      if (gameId !== activeGame && isMultiplayerGame(game)) {
         cleanupCurrentIdleRoom();
       }
 
-      void navigate(getGamePath(gameId));
+      void navigate(getGameEntryPath(game));
     },
-    [activeGame, cleanupCurrentIdleRoom, navigate]
+    [activeGame, cleanupCurrentIdleRoom, games, navigate]
   );
 
   return {

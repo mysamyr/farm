@@ -1,5 +1,6 @@
 import { GAME_WIN_EVENT } from '@game/client-core/constants';
 import type { GameId } from '@game/shared/constants';
+import { isMultiplayerGame } from '@game/shared/utils';
 
 import { useGameConfig } from '../hooks/index.js';
 
@@ -11,7 +12,7 @@ export function GameSubscriptions({ gameId }: GameSubscriptionsProps) {
   const { config } = useGameConfig(gameId);
 
   // Wait for config to load
-  if (!config) {
+  if (!isMultiplayerGame(config)) {
     return null;
   }
 

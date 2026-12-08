@@ -1,10 +1,11 @@
 import { type ReactElement } from 'react';
 
 import { useLanguage, useRoom } from '@game/client-core/hooks';
+import { isSinglePlayerGame } from '@game/shared/utils';
 import { Navigate } from 'react-router-dom';
 
-import { getCatalogPath } from '../../constants/index.js';
-import { useActiveGame } from '../../hooks/index.js';
+import { getCatalogPath, getGameBoardPath } from '../../constants/index.js';
+import { useActiveGame, useGames } from '../../hooks/index.js';
 
 import ActionBar from './components/ActionBar.js';
 import ActiveRoom from './components/ActiveRoom.js';
@@ -17,9 +18,14 @@ export default function GamePage(): ReactElement {
   const { rooms, currentRoom } = useRoom();
   const { translation } = useLanguage();
   const { activeGame } = useActiveGame();
+  const { getGame } = useGames();
 
   if (!activeGame) {
     return <Navigate to={getCatalogPath()} replace />;
+  }
+
+  if (isSinglePlayerGame(getGame(activeGame))) {
+    return <Navigate to={getGameBoardPath(activeGame)} replace />;
   }
 
   const filteredRooms = rooms.filter(

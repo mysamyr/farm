@@ -7,6 +7,7 @@ import {
   getSocketId,
   isSocketConnected,
   subscribe,
+  unsubscribe,
 } from '@game/client-core/socket';
 import { resolveErrorMessage } from '@game/client-core/utils';
 import {
@@ -20,6 +21,7 @@ import type {
   RoomPayload,
   ServerNotification,
 } from '@game/shared/types';
+import { isSinglePlayerGame } from '@game/shared/utils';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import {
@@ -30,6 +32,8 @@ import {
   isGameBoardPathnameForGame,
   isGameBoardPathname,
 } from '../constants/index.js';
+
+import { useGamesStore } from '../store/index.js';
 
 import { useConnection } from './useConnection.js';
 
@@ -45,15 +49,53 @@ export function useRoomSubscriptions(): void {
   const previousRoomStateRef = useRef<ROOM_STATES | null>(null);
 
   useEffect(() => {
+    let active = true;
+    const cleanups: Array<() => void> = [];
+    const listen: typeof subscribe = (event, handler) => {
+      subscribe(event, handler);
+      cleanups.push(() => unsubscribe(event, handler));
+    };
+    let pendingNavigation: {
+      to: string;
+      options?: { replace?: boolean };
+      pathname: string;
+    } | null = null;
     const navigateIfNeeded = (
       to: string,
       options?: { replace?: boolean }
     ): void => {
+      const { games, loading } = useGamesStore.getState();
+      if (loading) {
+        pendingNavigation = {
+          to,
+          options,
+          pathname: locationRef.current.pathname,
+        };
+        return;
+      }
+      const selectedGameId = getGameIdFromPathname(
+        locationRef.current.pathname
+      );
+      if (
+        games.some(
+          game => game.id === selectedGameId && isSinglePlayerGame(game)
+        )
+      ) {
+        return;
+      }
       if (locationRef.current.pathname === to) {
         return;
       }
       void navigate(to, options);
     };
+    const unsubscribeCatalog = useGamesStore.subscribe(state => {
+      if (state.loading || !pendingNavigation) return;
+      const pending = pendingNavigation;
+      pendingNavigation = null;
+      if (locationRef.current.pathname === pending.pathname) {
+        navigateIfNeeded(pending.to, pending.options);
+      }
+    });
 
     const navigateToLobbyIfNeeded = (
       nextState: ROOM_STATES,
@@ -79,6 +121,7 @@ export function useRoomSubscriptions(): void {
       }
 
       emitEvent(EVENTS.ROOM_REJOIN, null, res => {
+        if (!active) return;
         if (res.ok && res.room) {
           setCurrentRoom(res.room);
           previousRoomStateRef.current = res.room.state;
@@ -112,12 +155,12 @@ export function useRoomSubscriptions(): void {
       });
     };
 
-    subscribe(EVENTS.CONNECT, handleConnect);
+    listen(EVENTS.CONNECT, handleConnect);
     if (isSocketConnected()) {
       handleConnect();
     }
 
-    subscribe(EVENTS.ROOMS_LIST, (nextRooms): void => {
+    listen(EVENTS.ROOMS_LIST, (nextRooms): void => {
       setRooms(prevRooms => {
         const changed = JSON.stringify(prevRooms) !== JSON.stringify(nextRooms);
         return changed ? nextRooms : prevRooms;
@@ -148,12 +191,12 @@ export function useRoomSubscriptions(): void {
       }
     });
 
-    subscribe(EVENTS.ROOM_CLOSED, (): void => {
+    listen(EVENTS.ROOM_CLOSED, (): void => {
       previousRoomStateRef.current = null;
       setCurrentRoom(null);
     });
 
-    subscribe(EVENTS.ROOM_SPECTATE_ENDED, (): void => {
+    listen(EVENTS.ROOM_SPECTATE_ENDED, (): void => {
       previousRoomStateRef.current = null;
       setCurrentRoom(prev => {
         if (prev) {
@@ -163,13 +206,13 @@ export function useRoomSubscriptions(): void {
       });
     });
 
-    subscribe(EVENTS.GAME_STARTED, ({ room }: RoomPayload): void => {
+    listen(EVENTS.GAME_STARTED, ({ room }: RoomPayload): void => {
       previousRoomStateRef.current = room.state;
       setCurrentRoom(room);
       navigateIfNeeded(getGameBoardPath(room.game));
     });
 
-    subscribe(
+    listen(
       EVENTS.GAME_STATE_UPDATE,
       ({ state }: GameStateUpdatePayload): void => {
         setCurrentRoom(prev => (prev && prev.id === state.id ? state : prev));
@@ -177,51 +220,53 @@ export function useRoomSubscriptions(): void {
       }
     );
 
-    subscribe(
-      EVENTS.NOTIFICATION,
-      ({ type, data }: ServerNotification): void => {
-        const name = window.localStorage.getItem(LOCAL_STORAGE_KEY.USERNAME);
-        const isCurrentUser = name === data;
+    listen(EVENTS.NOTIFICATION, ({ type, data }: ServerNotification): void => {
+      const name = window.localStorage.getItem(LOCAL_STORAGE_KEY.USERNAME);
+      const isCurrentUser = name === data;
 
-        if (type === NOTIFICATION_TYPES.PLAYER_KICKED) {
-          if (isCurrentUser) {
-            showSnackbar(translation.notifications.youWereKicked);
-          } else {
-            showSnackbar(translation.notifications.playerKicked(data));
-          }
-          return;
+      if (type === NOTIFICATION_TYPES.PLAYER_KICKED) {
+        if (isCurrentUser) {
+          showSnackbar(translation.notifications.youWereKicked);
+        } else {
+          showSnackbar(translation.notifications.playerKicked(data));
         }
-
-        if (isCurrentUser) return;
-
-        switch (type) {
-          case NOTIFICATION_TYPES.PLAYER_JOINED:
-            showSnackbar(translation.notifications.playerJoined(data));
-            break;
-          case NOTIFICATION_TYPES.PLAYER_LEFT:
-            showSnackbar(translation.notifications.playerLeft(data));
-            break;
-          case NOTIFICATION_TYPES.CLOSE_ROOM:
-            showSnackbar(translation.notifications.roomClosed(data));
-            break;
-          case NOTIFICATION_TYPES.RETURN_TO_LOBBY:
-            showSnackbar(translation.notifications.returnedToLobby(data));
-            break;
-          default:
-            break;
-        }
+        return;
       }
-    );
 
-    subscribe(EVENTS.GAME_ERROR, (payload: GameErrorPayload): void => {
+      if (isCurrentUser) return;
+
+      switch (type) {
+        case NOTIFICATION_TYPES.PLAYER_JOINED:
+          showSnackbar(translation.notifications.playerJoined(data));
+          break;
+        case NOTIFICATION_TYPES.PLAYER_LEFT:
+          showSnackbar(translation.notifications.playerLeft(data));
+          break;
+        case NOTIFICATION_TYPES.CLOSE_ROOM:
+          showSnackbar(translation.notifications.roomClosed(data));
+          break;
+        case NOTIFICATION_TYPES.RETURN_TO_LOBBY:
+          showSnackbar(translation.notifications.returnedToLobby(data));
+          break;
+        default:
+          break;
+      }
+    });
+
+    listen(EVENTS.GAME_ERROR, (payload: GameErrorPayload): void => {
       showSnackbar(
         resolveErrorMessage(payload.code, translation) ||
           `Error: ${payload.code}`
       );
     });
 
-    subscribe(EVENTS.ONLINE_COUNT, (online: number): void => {
+    listen(EVENTS.ONLINE_COUNT, (online: number): void => {
       setOnline(online);
     });
+    return () => {
+      active = false;
+      unsubscribeCatalog();
+      for (const cleanup of cleanups) cleanup();
+    };
   }, []);
 }

@@ -20,7 +20,7 @@ const renamePlayerHandler =
       nameChars.length < VALIDATION.USER_NAME.MIN_LENGTH ||
       nameChars.length > VALIDATION.USER_NAME.MAX_LENGTH
     ) {
-      if (ack) ack({ ok: false, error: ERROR.INVALID_PLAYER_NAME_LENGTH });
+      ack?.({ ok: false, error: ERROR.INVALID_PLAYER_NAME_LENGTH });
       return;
     }
 
@@ -33,7 +33,7 @@ const renamePlayerHandler =
       if (member) member.name = payload.name;
       updateRoomsList(io);
     }
-    if (ack) ack({ ok: true });
+    ack?.({ ok: true });
   };
 
 export function registerPlayerFeature(io: AppServer, socket: AppSocket): void {

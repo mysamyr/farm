@@ -9,9 +9,13 @@ import styles from './MatchDetails.module.css';
 
 type MatchDetailsProps = {
   match: MatchRecord;
+  singlePlayer?: boolean;
 };
 
-export function MatchDetails({ match }: MatchDetailsProps): ReactElement {
+export function MatchDetails({
+  match,
+  singlePlayer = false,
+}: MatchDetailsProps): ReactElement {
   const { language, translation } = useLanguage();
   const statisticsT = translation.statistics;
   const locale = language === LanguageCode.UA ? 'uk-UA' : 'en-US';
@@ -25,9 +29,11 @@ export function MatchDetails({ match }: MatchDetailsProps): ReactElement {
       <strong className={match.winner ? styles.win : styles.loss}>
         {match.winner ? statisticsT.win : statisticsT.loss}
       </strong>
-      {match.autoWin ? <span>{statisticsT.autoWin}</span> : null}
+      {!singlePlayer && match.autoWin ? (
+        <span>{statisticsT.autoWin}</span>
+      ) : null}
       <span>{playedAt}</span>
-      <span>{statisticsT.players(match.players)}</span>
+      {!singlePlayer && <span>{statisticsT.players(match.players)}</span>}
       {match.durationMs !== undefined ? (
         <span>{statisticsT.duration(match.durationMs)}</span>
       ) : null}

@@ -4,6 +4,7 @@ import { Button } from '@game/client-core/components';
 import { ButtonVariant } from '@game/client-core/constants';
 import { useLanguage, useModal } from '@game/client-core/hooks';
 import type { GameId } from '@game/shared/constants';
+import { isSinglePlayerGame } from '@game/shared/utils';
 
 import { useGameStatistics, useGames } from '../../hooks/index.js';
 import { clearAllStatistics } from '../../utils/index.js';
@@ -59,7 +60,12 @@ export default function StatisticsModal(): ReactElement {
         <ol className={styles.matches}>
           {[...matches].reverse().map(match => (
             <li key={match.id} className={styles.match}>
-              <MatchDetails match={match} />
+              <MatchDetails
+                match={match}
+                singlePlayer={isSinglePlayerGame(
+                  games.find(game => game.id === selectedGameId)
+                )}
+              />
             </li>
           ))}
         </ol>

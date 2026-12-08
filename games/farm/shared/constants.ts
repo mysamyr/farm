@@ -7,6 +7,7 @@ export const DEFAULT_CONFIG = {
 } as const;
 
 export const GAME_METADATA = {
+  mode: 'multiplayer',
   id: GameId.farm,
   name: 'Super Farm',
   emoji: '🐄',
