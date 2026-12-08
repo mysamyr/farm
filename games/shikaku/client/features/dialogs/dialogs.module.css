@@ -1,0 +1,18 @@
+.content {
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.rules {
+  display: grid;
+  gap: 1rem;
+  padding-left: 1.5rem;
+  line-height: 1.6;
+}

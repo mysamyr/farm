@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 
-import { SplitButton } from '@game/client-core/components';
+import { BackButton, SplitButton } from '@game/client-core/components';
 import { LOCAL_STORAGE_KEY } from '@game/client-core/constants';
 import {
   useLanguage,
@@ -11,7 +11,6 @@ import {
 import { emitEvent } from '@game/client-core/socket';
 import { resolveErrorMessage } from '@game/client-core/utils';
 import { ERROR, EVENTS } from '@game/shared/constants';
-import { Link } from 'react-router-dom';
 
 import { CreateProtectedRoomModal } from '../../../components/index.js';
 import { getCatalogPath } from '../../../constants/index.js';
@@ -106,16 +105,11 @@ export default function ActionBar() {
 
   return (
     <section className={styles.container}>
-      <Link
+      <BackButton
         to={getCatalogPath()}
-        className={styles.backLink}
+        label={translation.dashboard.backToGames}
         onClick={() => cleanupCurrentIdleRoom()}
-      >
-        <span className={styles.backArrow} aria-hidden="true">
-          ←
-        </span>
-        {translation.dashboard.backToGames}
-      </Link>
+      />
       <SplitButton
         options={[
           {

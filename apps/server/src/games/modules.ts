@@ -15,6 +15,7 @@ import {
   type Player as FarmPlayer,
   type Room as FarmRoom,
 } from '@game/game-farm/shared';
+import { GAME_METADATA as SHIKAKU_METADATA } from '@game/game-shikaku/shared';
 import { EVENTS, GameId, NOTIFICATION_TYPES } from '@game/shared/constants';
 import type { BasePlayer, BaseRoom } from '@game/shared/types';
 
@@ -24,6 +25,8 @@ import { log } from '../services/logger.js';
 import type { AppServer } from '../types/index.js';
 
 import { gameRegistry, type ServerGameModule } from './registry.js';
+
+gameRegistry.registerSinglePlayer({ metadata: SHIKAKU_METADATA });
 
 function defineGameModule<
   TRoom extends BaseRoom,

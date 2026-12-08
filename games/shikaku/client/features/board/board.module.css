@@ -1,0 +1,137 @@
+.boardScroll {
+  container-type: inline-size;
+  overflow: auto;
+  padding: 3px;
+}
+
+.board {
+  --cell-size: min(3.25rem, calc((100cqw - 4px) / var(--columns)));
+  display: grid;
+  grid-template-columns: repeat(var(--columns), var(--cell-size));
+  grid-auto-rows: var(--cell-size);
+  width: max-content;
+  border: 2px solid var(--border-base);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.gameBoard {
+  --cell-size: min(
+    clamp(3.5rem, 8vw, 4.5rem),
+    calc((100cqw - 1rem) / var(--columns))
+  );
+  --cell-gap: min(0.45rem, calc(var(--cell-size) * 0.1));
+  --cell-radius: min(0.8rem, calc(var(--cell-size) * 0.18));
+  margin-inline: auto;
+  padding: 0.5rem;
+  border: 0;
+}
+
+.cell {
+  min-width: 0;
+  width: var(--cell-size);
+  height: var(--cell-size);
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-base);
+  font-size: min(1.15rem, calc(var(--cell-size) * 0.38));
+}
+
+.gameBoard .cell {
+  width: calc(var(--cell-size) - var(--cell-gap));
+  height: calc(var(--cell-size) - var(--cell-gap));
+  place-self: center;
+  border: 1px solid var(--border-base);
+  border-radius: var(--cell-radius);
+  background: var(--bg-card);
+  box-shadow: 0 3px 8px rgb(34 51 84 / 16%);
+  color: var(--text-main);
+  font-size: min(clamp(1.5rem, 4vw, 2rem), calc(var(--cell-size) * 0.38));
+  font-weight: 750;
+  transition:
+    transform 160ms ease,
+    background-color 200ms ease,
+    box-shadow 200ms ease;
+  animation: cell-appear 260ms ease-out both;
+}
+
+.gameBoard .placed {
+  border-color: var(--placed-border);
+  background: var(--placed-background);
+  color: #243444;
+  box-shadow: 0 3px 10px rgb(39 125 73 / 20%);
+}
+
+.gameBoard .blockCell {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  border-width: 0;
+  box-shadow: none;
+}
+
+.gameBoard .blockTop.blockLeft {
+  border-top-left-radius: var(--cell-radius);
+}
+
+.gameBoard .blockTop.blockRight {
+  border-top-right-radius: var(--cell-radius);
+}
+
+.gameBoard .blockBottom.blockLeft {
+  border-bottom-left-radius: var(--cell-radius);
+}
+
+.gameBoard .blockBottom.blockRight {
+  border-bottom-right-radius: var(--cell-radius);
+}
+
+.gameBoard .blockCell.edgeTop {
+  border-top-width: 2px;
+}
+
+.gameBoard .blockCell.edgeRight {
+  border-right-width: 2px;
+}
+
+.gameBoard .blockCell.edgeBottom {
+  border-bottom-width: 2px;
+}
+
+.gameBoard .blockCell.edgeLeft {
+  border-left-width: 2px;
+}
+
+.gameBoard .blocked {
+  animation: none;
+  opacity: 0;
+}
+
+.gameBoard .preview {
+  z-index: 1;
+  transform: scale(1.06);
+  border-color: #609bd4;
+  background: #b9dcff;
+  color: #164b7a;
+  box-shadow: 0 5px 15px rgb(35 106 196 / 30%);
+}
+
+@keyframes cell-appear {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.94);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gameBoard .cell {
+    animation: none;
+    transition: none;
+  }
+}

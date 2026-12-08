@@ -19,7 +19,8 @@ theming, and dynamic event routing. Individual games act as isolated plugins imp
 │   │   ├── client/         # Gameboard, HelpModal, i18n, subscriptions, GameConfig export
 │   │   ├── server/         # Game logic engine & action handlers
 │   │   └── shared/         # Game-specific types, rules, metadata, event constants
-│   └── arena/              # Game Plugin: Arena (same layout)
+│   ├── arena/              # Game Plugin: Arena (same layout)
+│   └── shikaku/            # Client-only puzzle plugin: client/ UI, editor, worker; shared/ metadata
 └── packages/
     ├── shared/             # Core types ONLY (User/Room, GameMetadata, BaseEngine, Socket protocols)
     └── client-core/        # Plugin SDK: generic UI/icons, socket, language, room/modal/snackbar state
@@ -115,6 +116,11 @@ theming, and dynamic event routing. Individual games act as isolated plugins imp
   `/arena/play/fight` routes; stale or invalid child routes are replaced from
   authoritative room state. Games with a single screen, such as Farm, keep the
   bare `/{gameId}/play` route through the same router.
+- Shikaku enters `/shikaku/play/levels` directly (no start screen). Its editor
+  uses `editor` or `editor/<custom-level-id>` and its board uses `game/<level-id>`.
+  Custom-level route IDs encode names into URL-safe segments, so direct links,
+  refresh, and browser history also work with non-ASCII names. Locked, deleted,
+  and unknown level URLs return to levels.
 - **`GameSubscriptions`** runs the plugin’s `useGameSubscriptions` hook (win event → confetti). Pre-game readiness, mid-game rematch, and post-game rematch votes use `RematchModal` in `apps/client` (driven by `room.vote`).
 
 ### Client Game Module Interface (`GameConfig`)
@@ -130,6 +136,11 @@ Each game’s `client/index.ts` exports a `GameConfig`:
 - `HelpModal` – Game rules modal (uses shared `HelpModal` layout from client-core)
 - Multiplayer only: `useGameSubscriptions({ onCurrentUserWon })` – Socket listeners for that game’s state
 - Single-player configs require neither room rules nor a subscription hook. Boards own their state, REST requests, restart flow, and result screens.
+- Shikaku has no gameplay server or REST API. Built-in progress and custom levels
+  are stored in browser localStorage; custom-level validation runs in a bundled
+  Web Worker. Completing either kind of puzzle records a local solo result.
+  Help, completion, delete/reset confirmation, buttons, and error notifications
+  use client-core UI; resetting puzzle progress does not clear game statistics.
 - Use `isMultiplayerGame` / `isSinglePlayerGame` from `@game/shared/utils` to narrow either metadata or client configs. Both return false for missing values; use `!isSinglePlayerGame(game)` when missing metadata should remain allowed.
 
 ### Single-player registration and statistics

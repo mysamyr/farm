@@ -38,6 +38,10 @@ export function useGamePlayRouter() {
     [navigateTo]
   );
 
+  const exitToHub = useCallback(() => {
+    void navigate('/');
+  }, [navigate]);
+
   return {
     gameId,
     route,
@@ -45,5 +49,6 @@ export function useGamePlayRouter() {
     getPath,
     navigate: navigateTo,
     replace,
+    exitToHub,
   };
 }

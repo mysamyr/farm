@@ -1,0 +1,76 @@
+.levelGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 2rem;
+}
+
+.levelButton {
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0.5rem;
+  border: 2px solid var(--accent);
+  border-radius: 0.75rem;
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.levelButton:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.completed {
+  border-color: var(--status-success);
+  background: var(--accent-soft);
+  color: var(--text-main);
+}
+
+.levelButton:disabled {
+  border-color: var(--border-base);
+  background: var(--bg-surface-subtle);
+  color: var(--text-muted);
+}
+
+.customLevelList {
+  display: grid;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 2rem;
+}
+
+.customLevelItem {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--border-base);
+  border-radius: 0.9rem;
+  background: var(--bg-card);
+  box-shadow: 0 4px 14px rgb(34 51 84 / 10%);
+}
+
+.customLevelDetails {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.customLevelName {
+  font-weight: 600;
+}
+
+.customLevelSize {
+  margin-top: 0.25rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.customLevelActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
