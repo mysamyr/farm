@@ -1,9 +1,6 @@
 import { memo, type ReactElement, useMemo, useState } from 'react';
 
-import {
-  useLanguage,
-  useSnackbar,
-} from '@game/client-core/hooks';
+import { useLanguage, useSnackbar } from '@game/client-core/hooks';
 import { emitGameEvent, getSocketId } from '@game/client-core/socket';
 import { classNames, resolveErrorMessage } from '@game/client-core/utils';
 
@@ -73,12 +70,9 @@ function PlayersSection({
         if (ack && !ack.ok) {
           showSnackbar(resolveErrorMessage(ack.error, translation));
         }
-
       }
     );
   }
-
-
 
   return (
     <div className={styles.playersContainer}>

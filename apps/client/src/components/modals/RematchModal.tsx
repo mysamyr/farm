@@ -123,7 +123,7 @@ export function RematchModal(): ReactElement | null {
         onClose={showMinimize ? minimize : undefined}
         placement="center"
         mobilePlacement="bottom"
-        layer="panel"
+        layer="modal"
         ariaLabelledBy="vote-title"
         panelClassName={styles.modal}
       >

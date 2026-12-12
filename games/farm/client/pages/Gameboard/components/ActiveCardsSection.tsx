@@ -15,10 +15,7 @@ type ActiveCardsSectionProps = {
   room: FarmRoom;
 };
 
-function ActiveCardsSection({
-  room,
-}: ActiveCardsSectionProps): ReactElement {
-
+function ActiveCardsSection({ room }: ActiveCardsSectionProps): ReactElement {
   const usedCardsByAnimal = useMemo(() => {
     const counts: Partial<Record<TradableAnimals, number>> = {};
 

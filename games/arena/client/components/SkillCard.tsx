@@ -68,9 +68,7 @@ function SkillCard({
       onClick={handleCardClick}
     >
       <span className={styles.icon}>{getSkillIcon(skill.id)}</span>
-      <span className={styles.name}>
-        {getSkillName(skill.id, skillNames)}
-      </span>
+      <span className={styles.name}>{getSkillName(skill.id, skillNames)}</span>
       {(onCooldown || (showCooldown && cooldown !== undefined)) && (
         <span className={styles.cooldownBadge}>⏳ {cooldown}</span>
       )}

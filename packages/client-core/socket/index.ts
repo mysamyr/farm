@@ -3,6 +3,7 @@ export {
   emitGameEvent,
   getSocketId,
   isSocketConnected,
+  leaveRoomAcknowledged,
   reconnectSocket,
   subscribe,
   subscribeGameEvent,

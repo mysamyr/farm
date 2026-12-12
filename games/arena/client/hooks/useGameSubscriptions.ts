@@ -20,6 +20,7 @@ export function useGameSubscriptions({
   const { currentRoom, setCurrentRoom } = useRoom();
   const currentRoomRef = useRef(currentRoom);
   const onCurrentUserWonRef = useRef(onCurrentUserWon);
+
   currentRoomRef.current = currentRoom;
   onCurrentUserWonRef.current = onCurrentUserWon;
 

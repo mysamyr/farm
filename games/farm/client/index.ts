@@ -10,6 +10,7 @@ import { getFarmTranslations } from './i18n/index.js';
 import Gameboard from './pages/Gameboard/index.js';
 
 export const farmConfig: GameConfig = {
+  mode: 'multiplayer',
   id: GameId.farm,
   maxPlayers: DEFAULT_CONFIG.maxPlayers,
   minPlayers: DEFAULT_CONFIG.minPlayers,

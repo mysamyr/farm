@@ -22,10 +22,3 @@ export function getRoomRole(
   }
   return null;
 }
-
-export function isRoomMember(
-  room: BaseRoom,
-  socketId: string | null | undefined
-): boolean {
-  return getRoomRole(room, socketId) !== null;
-}

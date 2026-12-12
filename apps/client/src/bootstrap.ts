@@ -14,3 +14,9 @@ gameRegistry.registerLoader(GameId.arena, () =>
     default: m.arenaConfig,
   }))
 );
+
+gameRegistry.registerLoader(GameId.shikaku, () =>
+  import('@game/game-shikaku/client').then(m => ({
+    default: m.shikakuConfig,
+  }))
+);

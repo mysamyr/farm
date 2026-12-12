@@ -23,17 +23,27 @@ export interface NumberRuleConfig extends BaseRuleConfig {
 
 export type RuleConfig = BooleanRuleConfig | NumberRuleConfig;
 
-export interface GameConfig {
+interface BaseGameConfig {
   id: GameId;
-  maxPlayers: number;
-  minPlayers: number;
   color: GameColor;
   emoji: string;
   bannerUrl: string;
   title: (language: LanguageCode) => string;
   shortDescription: (language: LanguageCode) => string;
-  rules: RuleConfig[];
   GameboardPage: ComponentType;
   HelpModal: ComponentType;
+}
+
+export interface MultiplayerGameConfig extends BaseGameConfig {
+  mode: 'multiplayer';
+  maxPlayers: number;
+  minPlayers: number;
+  rules: RuleConfig[];
   useGameSubscriptions: (args: { onCurrentUserWon: () => void }) => void;
 }
+
+export interface SinglePlayerGameConfig extends BaseGameConfig {
+  mode: 'single-player';
+}
+
+export type GameConfig = MultiplayerGameConfig | SinglePlayerGameConfig;

@@ -19,7 +19,6 @@ import {
   REQUIRED_ACTIVE_COUNT,
   REQUIRED_HEALING_COUNT,
   type Room,
-  type Skill,
   type SkillId,
   SKILLS,
   SkillType,
@@ -197,17 +196,13 @@ export function isValidSkillSelection(
   );
 }
 
-export function getSkillById(id: SkillId): Skill | undefined {
-  return SKILLS[id];
-}
-
 export function getActivePlayer(room: Room): Player | undefined {
   const playerId = room.order[room.turn];
   return room.players.find(p => p.id === playerId);
 }
 
 export function isEliminated(player: Player): boolean {
-  return player.eliminated === true;
+  return player.eliminated;
 }
 
 export function getAlivePlayers(room: Room): Player[] {

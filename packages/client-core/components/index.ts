@@ -1,3 +1,4 @@
+export { default as BackButton } from './BackButton.js';
 export { default as Button } from './Button.js';
 export { default as Dropdown } from './Dropdown.js';
 export { default as Slider } from './Slider.js';

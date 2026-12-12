@@ -12,6 +12,7 @@ import { emitEvent } from '@game/client-core/socket';
 import { getUserId, resolveErrorMessage } from '@game/client-core/utils';
 import { EVENTS, ROOM_STATES } from '@game/shared/constants';
 import type { BaseRoom, SpectateRoomAck } from '@game/shared/types';
+import { isMultiplayerGame } from '@game/shared/utils';
 import { useNavigate } from 'react-router-dom';
 
 import { RoomPasswordModal, Tag } from '../../../components/index.js';
@@ -36,10 +37,12 @@ export default function RoomCard({ room }: RoomCardProps): ReactElement {
   const { config: gameConfig } = useGameConfig(room.game);
 
   const gameMetadata = getGame(room.game);
-  const maxPlayers = gameMetadata?.maxPlayers ?? 4;
-  const activeRules = (gameConfig?.rules ?? []).filter(
-    rule => rule.type === 'number' || room.rules[rule.key]
-  );
+  const maxPlayers = isMultiplayerGame(gameMetadata)
+    ? gameMetadata.maxPlayers
+    : 4;
+  const activeRules = (
+    isMultiplayerGame(gameConfig) ? gameConfig.rules : []
+  ).filter(rule => rule.type === 'number' || room.rules[rule.key]);
 
   const isFull = room.players.length >= maxPlayers;
   const isRunning = room.state === ROOM_STATES.RUNNING;

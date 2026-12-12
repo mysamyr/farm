@@ -2,6 +2,7 @@ import type { GameConfig } from '@game/client-core/types';
 import { GameId, GameColor } from '@game/shared/constants';
 
 import {
+  DEFAULT_CONFIG,
   DEFAULT_PASSIVE_COUNT,
   GAME_RULES,
   MAX_PASSIVE_COUNT,
@@ -14,9 +15,10 @@ import { getArenaTranslations } from './i18n/index.js';
 import Gameboard from './pages/Gameboard/index.js';
 
 export const arenaConfig: GameConfig = {
+  mode: 'multiplayer',
   id: GameId.arena,
-  maxPlayers: 4,
-  minPlayers: 2,
+  maxPlayers: DEFAULT_CONFIG.maxPlayers,
+  minPlayers: DEFAULT_CONFIG.minPlayers,
   color: GameColor.blue,
   emoji: '⚔️',
   bannerUrl: '/assets/banners/arena.jpeg',

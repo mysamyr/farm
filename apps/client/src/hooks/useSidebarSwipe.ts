@@ -52,10 +52,13 @@ export function useSidebarSwipe({
 
     function handleTouchStart(event: TouchEvent) {
       const touch = event.touches.item(0);
+      const target = event.target;
 
       if (
         event.touches.length !== 1 ||
         !touch ||
+        (target instanceof Element &&
+          target.closest('[data-sidebar-swipe-disabled]')) ||
         touch.clientX < window.innerWidth * SWIPE_START_VIEWPORT_RATIO
       ) {
         settleClosed();

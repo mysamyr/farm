@@ -32,6 +32,13 @@ export type Translation = {
     roomsCount: (count: number) => string;
     playersRange: (min: number, max: number) => string;
     empty: string;
+    singlePlayer: string;
+  };
+  singlePlayer: {
+    leaveRoom: string;
+    leaveAndPlay: string;
+    leaveFailed: string;
+    statisticsFailed: string;
   };
   siteRules: {
     title: string;

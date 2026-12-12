@@ -9,6 +9,7 @@ export const DEFAULT_CONFIG = {
 } as const;
 
 export const GAME_METADATA = {
+  mode: 'multiplayer',
   id: GameId.arena,
   name: 'Arena',
   emoji: '⚔️',

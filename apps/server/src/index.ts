@@ -2,6 +2,7 @@ import http from 'node:http';
 import path from 'node:path';
 
 import express from 'express';
+import type { ErrorRequestHandler } from 'express';
 import { Server } from 'socket.io';
 
 import config from './config/index.js';
@@ -30,6 +31,36 @@ app.use(loggingMiddleware);
 app.get('/api/games', (_req, res) => {
   res.json(gameRegistry.getAllMetadata());
 });
+
+app.use('/api/games', express.json({ limit: '200kb' }));
+for (const { metadata, router } of gameRegistry.getCatalogEntries()) {
+  if (router) {
+    app.use(`/api/games/${metadata.id}`, router);
+  }
+}
+app.use('/api/games', (_req, res) => {
+  res.status(404).json({ error: 'API endpoint not found' });
+});
+const gameApiErrorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
+  log(LogLevel.ERROR, 'game:api:error', { error: String(error) });
+  if (res.headersSent) {
+    _next(error);
+    return;
+  }
+  const malformedJson = error instanceof SyntaxError && 'body' in error;
+  const status =
+    error instanceof Error &&
+    'status' in error &&
+    typeof error.status === 'number' &&
+    error.status >= 400 &&
+    error.status < 500
+      ? error.status
+      : 500;
+  res.status(status).json({
+    error: malformedJson ? 'Invalid JSON body' : 'Game API request failed',
+  });
+};
+app.use('/api/games', gameApiErrorHandler);
 
 registerSocketHandlers(io);
 

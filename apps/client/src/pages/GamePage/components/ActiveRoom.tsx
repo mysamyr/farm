@@ -1,8 +1,4 @@
-import {
-  type ReactElement,
-  useCallback,
-  useState,
-} from 'react';
+import { type ReactElement, useCallback, useState } from 'react';
 
 import { Button, Slider } from '@game/client-core/components';
 import { ButtonVariant } from '@game/client-core/constants';
@@ -12,6 +8,7 @@ import type { RuleConfig } from '@game/client-core/types';
 import { classNames, resolveErrorMessage } from '@game/client-core/utils';
 import { ERROR, EVENTS, ROOM_STATES, VALIDATION } from '@game/shared/constants';
 import type { BasePlayer, BaseRoom, SocketAck } from '@game/shared/types';
+import { isMultiplayerGame } from '@game/shared/utils';
 import { useNavigate } from 'react-router-dom';
 
 import { Tag } from '../../../components/index.js';
@@ -47,8 +44,12 @@ export default function ActiveRoom(): ReactElement | null {
   }
 
   const gameMetadata = getGame(currentRoom.game);
-  const minPlayers = gameMetadata?.minPlayers ?? 1;
-  const maxPlayers = gameMetadata?.maxPlayers ?? 1;
+  const minPlayers = isMultiplayerGame(gameMetadata)
+    ? gameMetadata.minPlayers
+    : 1;
+  const maxPlayers = isMultiplayerGame(gameMetadata)
+    ? gameMetadata.maxPlayers
+    : 1;
   const isOwner = currentRoom.ownerId === getSocketId();
   const playerCount = currentRoom.players.length;
   const canStartGame =
@@ -57,7 +58,7 @@ export default function ActiveRoom(): ReactElement | null {
     currentRoom.state === ROOM_STATES.IDLE &&
     !currentRoom.vote;
   const canEnterGame = currentRoom.state === ROOM_STATES.RUNNING;
-  const rules = gameConfig?.rules ?? [];
+  const rules = isMultiplayerGame(gameConfig) ? gameConfig.rules : [];
   const enabledRules = rules.filter(
     rule => rule.type === 'number' || currentRoom.rules[rule.key]
   );
@@ -236,10 +237,7 @@ function RulesSection({
     return null;
   }
 
-  const onRuleChange = (
-    key: string,
-    value: boolean | number
-  ): void => {
+  const onRuleChange = (key: string, value: boolean | number): void => {
     emitEvent(
       EVENTS.ROOM_UPDATE,
       { roomId: room.id, rules: { [key]: value } },
@@ -265,8 +263,7 @@ function RulesSection({
                 >
                   {Array.from(
                     {
-                      length:
-                        Math.floor((rule.max - rule.min) / rule.step) + 1,
+                      length: Math.floor((rule.max - rule.min) / rule.step) + 1,
                     },
                     (_, index) => rule.min + index * rule.step
                   ).map(value => (

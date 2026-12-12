@@ -2,10 +2,7 @@ import { memo, type ReactElement } from 'react';
 
 import { Button } from '@game/client-core/components';
 import { ButtonVariant } from '@game/client-core/constants';
-import {
-  useLanguage,
-  useSnackbar,
-} from '@game/client-core/hooks';
+import { useLanguage, useSnackbar } from '@game/client-core/hooks';
 import { emitGameEvent } from '@game/client-core/socket';
 import { classNames, resolveErrorMessage } from '@game/client-core/utils';
 
@@ -47,7 +44,6 @@ function DiceSection({
         if (!res.ok) {
           showSnackbar(resolveErrorMessage(res.error, translation));
         }
-
       }
     );
   };
@@ -77,17 +73,19 @@ function DiceSection({
         </div>
       </div>
 
-      {!isSpectator && <div className={styles.actions}>
-        <Button
-          variant={ButtonVariant.PRIMARY}
-          disabled={!isYourTurn || !!room.trade}
-          onClick={onRoll}
-        >
-          {farmT.gameButton.throwDice}
-        </Button>
+      {!isSpectator && (
+        <div className={styles.actions}>
+          <Button
+            variant={ButtonVariant.PRIMARY}
+            disabled={!isYourTurn || !!room.trade}
+            onClick={onRoll}
+          >
+            {farmT.gameButton.throwDice}
+          </Button>
 
-        <EmoteButton roomId={room.id} />
-      </div>}
+          <EmoteButton roomId={room.id} />
+        </div>
+      )}
     </div>
   );
 }

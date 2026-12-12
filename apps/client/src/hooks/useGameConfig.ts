@@ -5,6 +5,8 @@ import type { GameId } from '@game/shared/constants';
 
 import { gameRegistry } from '../games/registry.js';
 
+import { useGames } from './useGames.js';
+
 /**
  * Hook to load a game plugin configuration.
  * Returns the config once loaded, undefined while loading.
@@ -14,6 +16,7 @@ export function useGameConfig(gameId: GameId | null): {
   loading: boolean;
   error: Error | null;
 } {
+  const { getGame } = useGames();
   const [config, setConfig] = useState<GameConfig | undefined>(() =>
     gameId ? gameRegistry.getConfig(gameId) : undefined
   );
@@ -32,6 +35,7 @@ export function useGameConfig(gameId: GameId | null): {
     if (gameRegistry.isLoaded(gameId)) {
       setConfig(gameRegistry.getConfig(gameId));
       setLoading(false);
+      setError(null);
       return;
     }
 
@@ -59,5 +63,15 @@ export function useGameConfig(gameId: GameId | null): {
     };
   }, [gameId]);
 
-  return { config, loading, error };
+  const currentConfig = config?.id === gameId ? config : undefined;
+  const metadata = gameId ? getGame(gameId) : undefined;
+  const mismatch =
+    currentConfig && metadata && currentConfig.mode !== metadata.mode;
+  return {
+    config: mismatch ? undefined : currentConfig,
+    loading,
+    error: mismatch
+      ? new Error(`Game "${gameId}" config mode does not match the catalog`)
+      : error,
+  };
 }

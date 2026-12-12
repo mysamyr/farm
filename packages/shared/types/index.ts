@@ -4,14 +4,24 @@ import type { GameId, GameColor, ROOM_STATES } from '../constants/index.js';
  * Runtime game metadata provided by the server.
  * Used by the client to display game info without hardcoding.
  */
-export interface GameMetadata {
+interface BaseGameMetadata {
   id: GameId;
   name: string;
   emoji: string;
   color: GameColor;
+}
+
+export interface MultiplayerGameMetadata extends BaseGameMetadata {
+  mode: 'multiplayer';
   minPlayers: number;
   maxPlayers: number;
 }
+
+export interface SinglePlayerGameMetadata extends BaseGameMetadata {
+  mode: 'single-player';
+}
+
+export type GameMetadata = MultiplayerGameMetadata | SinglePlayerGameMetadata;
 
 export interface BasePlayer {
   id: string;

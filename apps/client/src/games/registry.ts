@@ -57,12 +57,20 @@ class GameRegistry {
       throw new Error(`No loader registered for game "${gameId}"`);
     }
 
-    const promise = loader().then(module => {
-      const config = 'default' in module ? module.default : module;
-      this.configs.set(gameId, config);
-      this.configPromises.delete(gameId);
-      return config;
-    });
+    const promise = loader()
+      .then(module => {
+        const config = 'default' in module ? module.default : module;
+        if (config.id !== gameId) {
+          throw new Error(`Game "${gameId}" loaded config for "${config.id}"`);
+        }
+        this.configs.set(gameId, config);
+        this.configPromises.delete(gameId);
+        return config;
+      })
+      .catch(error => {
+        this.configPromises.delete(gameId);
+        throw error;
+      });
 
     this.configPromises.set(gameId, promise);
     return promise;

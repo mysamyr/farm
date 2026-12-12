@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { Button } from '@game/client-core/components';
 import { useModal, useRoom, useSnackbar } from '@game/client-core/hooks';
 import { GameColor } from '@game/shared/constants';
+import { isMultiplayerGame, isSinglePlayerGame } from '@game/shared/utils';
 import {
   BrowserRouter,
   Navigate,
@@ -72,7 +73,7 @@ function AppContent() {
 
   useGameStatisticsRecorder();
 
-  useUnloadWarning(currentRoom);
+  useUnloadWarning(isSinglePlayerGame(gameMetadata) ? null : currentRoom);
 
   useEffect(() => {
     applyAccentColor(accentColor);
@@ -138,8 +139,10 @@ function AppContent() {
 
   return (
     <>
-      {activeGame && <GameSubscriptions key={activeGame} gameId={activeGame} />}
-      <RematchModal />
+      {activeGame && isMultiplayerGame(gameMetadata) && (
+        <GameSubscriptions key={activeGame} gameId={activeGame} />
+      )}
+      {!isSinglePlayerGame(gameMetadata) && <RematchModal />}
       <Routes>
         <Route element={<MainLayout />}>
           <Route path={PATHS.CATALOG} element={<CatalogPage />} />

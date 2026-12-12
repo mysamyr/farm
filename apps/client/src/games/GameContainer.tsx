@@ -2,14 +2,16 @@ import { Component, type ErrorInfo, type ReactNode, Suspense } from 'react';
 
 import { useRoom } from '@game/client-core/hooks';
 import { ROOM_STATES, type GameId } from '@game/shared/constants';
+import { isSinglePlayerGame } from '@game/shared/utils';
 import { Navigate } from 'react-router-dom';
 
 import { WinningAnimation } from '../components/index.js';
 import { getGamePath } from '../constants/index.js';
-import { useConnection } from '../hooks/index.js';
+import { useConnection, useGameConfig, useGames } from '../hooks/index.js';
 
 import styles from './GameContainer.module.css';
 import { gameRegistry } from './registry.js';
+import { SinglePlayerEntry } from './SinglePlayerEntry.js';
 
 interface GameContainerProps {
   gameId: GameId;
@@ -99,10 +101,30 @@ class GameErrorBoundary extends Component<
  * Includes error boundary for handling load failures.
  */
 export function GameContainer({ gameId }: GameContainerProps) {
+  const { config, error } = useGameConfig(gameId);
+  const { getGame } = useGames();
+  const metadata = getGame(gameId);
+
+  if (error) {
+    return <GameErrorFallback gameId={gameId} error={error} />;
+  }
+  if (!config || !metadata) {
+    return <GameLoadingFallback />;
+  }
+  return isSinglePlayerGame(metadata) ? (
+    <SinglePlayerEntry key={gameId}>
+      <GameBoard gameId={gameId} />
+    </SinglePlayerEntry>
+  ) : (
+    <MultiplayerGameContainer gameId={gameId} />
+  );
+}
+
+function MultiplayerGameContainer({ gameId }: GameContainerProps) {
   const { currentRoom } = useRoom();
   const { rejoinSettled } = useConnection();
 
-  if (!currentRoom) {
+  if (!currentRoom || currentRoom.game !== gameId) {
     if (!rejoinSettled) {
       return <GameLoadingFallback />;
     }
@@ -123,6 +145,10 @@ export function GameContainer({ gameId }: GameContainerProps) {
     return <Navigate to={getGamePath(gameId)} replace />;
   }
 
+  return <GameBoard gameId={gameId} />;
+}
+
+function GameBoard({ gameId }: GameContainerProps) {
   const LazyGameboard = gameRegistry.getLazyGameboard(gameId);
 
   return (

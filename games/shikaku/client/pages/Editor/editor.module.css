@@ -1,0 +1,46 @@
+.editorInputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.editorInputs label {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.editorInputs input {
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.5rem;
+  font: inherit;
+  color: var(--text-main);
+  background: var(--bg-card);
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-lg);
+}
+
+.editorInputs input[type='number'] {
+  width: 6rem;
+}
+
+.editorCell {
+  padding: 0;
+  color: inherit;
+  background: var(--bg-card);
+  border-radius: 0;
+}
+
+.blocked {
+  background: var(--text-muted);
+}
+
+.selected {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.editorStatus:empty {
+  min-height: 1.5em;
+}

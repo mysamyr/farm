@@ -3,6 +3,7 @@ export { ERROR } from './errors.js';
 export enum GameId {
   farm = 'farm',
   arena = 'arena',
+  shikaku = 'shikaku',
 }
 
 export enum GameColor {

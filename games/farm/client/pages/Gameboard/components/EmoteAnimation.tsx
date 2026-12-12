@@ -34,7 +34,6 @@ function EmoteAnimation({
     return <></>;
   }
 
-
   return (
     <div className={styles.emote} style={{ left: `${leftRef.current}px` }}>
       {emote.emoji}
