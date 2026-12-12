@@ -1,13 +1,9 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 
 import { ConfirmationModal } from '@game/client-core/components';
-import {
-  useModal,
-  useSinglePlayerStatistics,
-  useSnackbar,
-} from '@game/client-core/hooks';
+import { GAME_WIN_EVENT } from '@game/client-core/constants';
+import { useModal, useSnackbar } from '@game/client-core/hooks';
 import { GamePlayRouter, useGamePlayRouter } from '@game/client-core/routing';
-import { uuid } from '@game/shared/utils';
 
 import styles from './App.module.css';
 import { GameDialogs } from './features/dialogs/GameDialogs.js';
@@ -68,7 +64,6 @@ export function App() {
   const { route, navigate, replace, exitToHub } = useGamePlayRouter();
   const { showModal } = useModal();
   const { showSnackbar } = useSnackbar();
-  const reportResult = useSinglePlayerStatistics();
   const t = useShikakuTranslation();
   const [progressionData] = useState(createProgressionState);
   const [progressionState, setProgressionState] = useState(
@@ -85,7 +80,6 @@ export function App() {
   });
   const [customLevels, setCustomLevels] = useState(customLevelData.levels);
   const [preview, setPreview] = useState<Rectangle | null>(null);
-  const attempt = useRef({ sessionId: uuid(), startedAt: Date.now() });
   const requestedLevel = [...levels, ...customLevels].find(
     level => route === `game/${routeId(level)}`
   );
@@ -139,7 +133,6 @@ export function App() {
       ? createGameState(customLevels, false)
       : snapshot(progressionState);
     if (openLevel(target, requestedLevel.id)) {
-      attempt.current = { sessionId: uuid(), startedAt: Date.now() };
       setActiveState(target);
     }
   }, [
@@ -218,6 +211,7 @@ export function App() {
     if (!placeRectangle(activeState, rectangle)) return;
     updateActiveState(activeState);
     if (activeState.status !== 'won') return;
+    window.dispatchEvent(new CustomEvent(GAME_WIN_EVENT));
     if (activeState.trackProgress) {
       try {
         saveProgress(activeState.progress);
@@ -226,18 +220,12 @@ export function App() {
         showSnackbar(t.progressError);
       }
     }
-    reportResult({
-      sessionId: attempt.current.sessionId,
-      winner: true,
-      durationMs: Date.now() - attempt.current.startedAt,
-    });
   }
 
   function replay() {
     resetLevel(activeState);
     updateActiveState(activeState);
     setPreview(null);
-    attempt.current = { sessionId: uuid(), startedAt: Date.now() };
   }
 
   function resetProgress() {
@@ -299,7 +287,7 @@ export function App() {
           onCommit={commitRectangle}
           onBack={showLevels}
           onReset={replay}
-          />
+        />
       ) : null;
   }
 

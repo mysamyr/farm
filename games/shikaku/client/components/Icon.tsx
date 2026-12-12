@@ -67,9 +67,7 @@ export function PageHeader({
   const t = useShikakuTranslation();
   return (
     <header className={styles.pageHeader}>
-      {onBack && (
-        <BackButton label={backLabel ?? t.back} onClick={onBack} />
-      )}
+      {onBack && <BackButton label={backLabel ?? t.back} onClick={onBack} />}
       {title && (
         <h1 id={headingId} tabIndex={-1}>
           {title}
@@ -77,7 +75,13 @@ export function PageHeader({
       )}
       <div className={styles.headerActions}>
         {onResetProgress && (
-          <IconButton icon="reset" label={t.reset} onClick={onResetProgress} />
+          <Button
+            type="button"
+            variant={ButtonVariant.SECONDARY}
+            onClick={onResetProgress}
+          >
+            {t.reset}
+          </Button>
         )}
       </div>
     </header>

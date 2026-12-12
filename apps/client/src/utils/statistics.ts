@@ -1,7 +1,3 @@
-import type {
-  SinglePlayerResult,
-  SinglePlayerResultResponse,
-} from '@game/client-core/hooks';
 import { uuid } from '@game/shared/utils';
 
 import { LOCAL_STORAGE_KEY } from '../constants/index.js';
@@ -76,21 +72,7 @@ function parseStorage(value: string | null): StatisticsStorage {
       })
     );
 
-    const singlePlayerSessionIds: Record<string, string[]> = {};
-    if (
-      parsed.singlePlayerSessionIds &&
-      typeof parsed.singlePlayerSessionIds === 'object'
-    ) {
-      for (const [gameId, ids] of Object.entries(
-        parsed.singlePlayerSessionIds
-      )) {
-        if (Array.isArray(ids) && ids.every(id => typeof id === 'string')) {
-          singlePlayerSessionIds[gameId] = ids;
-        }
-      }
-    }
-
-    return { version: STORAGE_VERSION, games, singlePlayerSessionIds };
+    return { version: STORAGE_VERSION, games };
   } catch (error) {
     console.warn('Failed to parse local game statistics', error);
     return emptyStorage();
@@ -146,55 +128,6 @@ export function recordMatch(
 
 export function getGameStatistics(gameId: string): MatchRecord[] {
   return [...(readStorage().games[gameId] ?? [])];
-}
-
-export function recordSinglePlayerMatch(
-  gameId: string,
-  result: SinglePlayerResult
-): SinglePlayerResultResponse {
-  if (
-    !result ||
-    typeof result.sessionId !== 'string' ||
-    result.sessionId.trim().length === 0 ||
-    result.sessionId.length > 128 ||
-    typeof result.winner !== 'boolean' ||
-    typeof result.durationMs !== 'number' ||
-    !Number.isFinite(result.durationMs) ||
-    result.durationMs < 0
-  ) {
-    console.warn('Invalid single-player result', { gameId });
-    return { ok: false, error: 'invalid-result' };
-  }
-
-  try {
-    const storage = parseStorage(
-      window.localStorage.getItem(LOCAL_STORAGE_KEY.STATISTICS)
-    );
-    const completed = storage.singlePlayerSessionIds?.[gameId] ?? [];
-    if (completed.includes(result.sessionId)) {
-      return { ok: true, duplicate: true };
-    }
-    const match: MatchRecord = {
-      id: result.sessionId,
-      timestamp: Date.now(),
-      winner: result.winner,
-      players: 1,
-      durationMs: result.durationMs,
-    };
-    storage.games[gameId] = [...(storage.games[gameId] ?? []), match].slice(
-      -MAX_MATCHES_PER_GAME
-    );
-    storage.singlePlayerSessionIds = {
-      ...storage.singlePlayerSessionIds,
-      [gameId]: [...completed, result.sessionId],
-    };
-    return writeStorage(storage)
-      ? { ok: true, duplicate: false }
-      : { ok: false, error: 'storage-unavailable' };
-  } catch (error) {
-    console.warn('Failed to access single-player statistics', error);
-    return { ok: false, error: 'storage-unavailable' };
-  }
 }
 
 export function clearAllStatistics(): boolean {

@@ -3,10 +3,7 @@ import { memo, type ReactElement } from 'react';
 import { type Player, type SkillId } from '../../../../shared/index.js';
 
 import PlayerStatsDisplay from '../../../components/PlayerStats.js';
-import {
-  isPlayerEliminated,
-  type PlayerFxKeys,
-} from '../../../utils/index.js';
+import { isPlayerEliminated, type PlayerFxKeys } from '../../../utils/index.js';
 
 import PlayerSkills from './PlayerSkills.js';
 import styles from './SelfPanel.module.css';

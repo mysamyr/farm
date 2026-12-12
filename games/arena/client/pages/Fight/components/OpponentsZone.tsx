@@ -4,10 +4,7 @@ import { type Player } from '../../../../shared/index.js';
 
 import PlayerStatsDisplay from '../../../components/PlayerStats.js';
 import { useArenaTranslation } from '../../../hooks/useArenaTranslation.js';
-import {
-  isPlayerEliminated,
-  type PlayerFxKeys,
-} from '../../../utils/index.js';
+import { isPlayerEliminated, type PlayerFxKeys } from '../../../utils/index.js';
 
 import styles from './OpponentsZone.module.css';
 

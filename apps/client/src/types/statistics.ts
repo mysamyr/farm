@@ -13,5 +13,4 @@ export interface MatchRecord extends MatchResult {
 export interface StatisticsStorage {
   version: 1;
   games: Record<string, MatchRecord[]>;
-  singlePlayerSessionIds?: Record<string, string[]>;
 }

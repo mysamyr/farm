@@ -12,7 +12,6 @@ import { useConnection, useGameConfig, useGames } from '../hooks/index.js';
 import styles from './GameContainer.module.css';
 import { gameRegistry } from './registry.js';
 import { SinglePlayerEntry } from './SinglePlayerEntry.js';
-import { SinglePlayerStatistics } from './SinglePlayerStatistics.js';
 
 interface GameContainerProps {
   gameId: GameId;
@@ -114,9 +113,7 @@ export function GameContainer({ gameId }: GameContainerProps) {
   }
   return isSinglePlayerGame(metadata) ? (
     <SinglePlayerEntry key={gameId}>
-      <SinglePlayerStatistics gameId={gameId}>
-        <GameBoard gameId={gameId} />
-      </SinglePlayerStatistics>
+      <GameBoard gameId={gameId} />
     </SinglePlayerEntry>
   ) : (
     <MultiplayerGameContainer gameId={gameId} />

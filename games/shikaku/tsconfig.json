@@ -1,7 +1,4 @@
 {
-  "extends": "../../tsconfig.react.json",
-  "compilerOptions": {
-    "customConditions": ["development"]
-  },
-  "include": ["client", "shared"]
+  "files": [],
+  "references": [{ "path": "./shared" }, { "path": "./client" }]
 }

@@ -7,8 +7,7 @@ import styles from './BackButton.module.css';
 type BackButtonProps = {
   label: string;
 } & (
-  | { to: string; onClick?: () => void }
-  | { to?: never; onClick: () => void }
+  { to: string; onClick?: () => void } | { to?: never; onClick: () => void }
 );
 
 export default function BackButton({

@@ -88,7 +88,6 @@ function TradeModal(): ReactElement {
             pendingUpdate.current = false;
             showSnackbar(resolveErrorMessage(ack.error, translation));
           }
-
         }
       );
     },
@@ -124,7 +123,6 @@ function TradeModal(): ReactElement {
       }
     );
   }
-
 
   function handleConfirm(): void {
     if (!room || !isParticipant) return;

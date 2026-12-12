@@ -1,4 +1,4 @@
-import { type ReactElement, useEffect, useState } from 'react';
+import { type ReactElement, useEffect, useMemo, useState } from 'react';
 
 import { Button } from '@game/client-core/components';
 import { ButtonVariant } from '@game/client-core/constants';
@@ -18,40 +18,53 @@ export default function StatisticsModal(): ReactElement {
   const { closeModal } = useModal();
   const { translation } = useLanguage();
   const statisticsT = translation.statistics;
+  const statisticsGames = useMemo(
+    () => games.filter(game => !isSinglePlayerGame(game)),
+    [games]
+  );
   const [selectedGameId, setSelectedGameId] = useState<GameId | null>(
-    games[0]?.id ?? null
+    statisticsGames[0]?.id ?? null
   );
   const [confirmingReset, setConfirmingReset] = useState(false);
   const matches = useGameStatistics(selectedGameId);
 
   useEffect(() => {
-    const firstGame = games[0];
-    if (firstGame && !games.some(game => game.id === selectedGameId)) {
+    const firstGame = statisticsGames[0];
+    if (
+      firstGame &&
+      !statisticsGames.some(game => game.id === selectedGameId)
+    ) {
       setSelectedGameId(firstGame.id);
+    } else if (!firstGame && selectedGameId !== null) {
+      setSelectedGameId(null);
     }
-  }, [games, selectedGameId]);
+  }, [statisticsGames, selectedGameId]);
 
   return (
     <div className={styles.container}>
       <h2 className={styles.title}>{statisticsT.title}</h2>
 
-      <label className={styles.label} htmlFor="statistics-game">
-        {statisticsT.selectGame}
-      </label>
-      <select
-        id="statistics-game"
-        className={styles.select}
-        value={selectedGameId ?? ''}
-        onChange={event => {
-          setSelectedGameId(event.target.value as GameId);
-        }}
-      >
-        {games.map(game => (
-          <option key={game.id} value={game.id}>
-            {game.emoji} {game.name}
-          </option>
-        ))}
-      </select>
+      {statisticsGames.length > 0 && (
+        <>
+          <label className={styles.label} htmlFor="statistics-game">
+            {statisticsT.selectGame}
+          </label>
+          <select
+            id="statistics-game"
+            className={styles.select}
+            value={selectedGameId ?? ''}
+            onChange={event => {
+              setSelectedGameId(event.target.value as GameId);
+            }}
+          >
+            {statisticsGames.map(game => (
+              <option key={game.id} value={game.id}>
+                {game.emoji} {game.name}
+              </option>
+            ))}
+          </select>
+        </>
+      )}
 
       <h3 className={styles.subtitle}>{statisticsT.recentMatches}</h3>
       {matches.length === 0 ? (
@@ -60,12 +73,7 @@ export default function StatisticsModal(): ReactElement {
         <ol className={styles.matches}>
           {[...matches].reverse().map(match => (
             <li key={match.id} className={styles.match}>
-              <MatchDetails
-                match={match}
-                singlePlayer={isSinglePlayerGame(
-                  games.find(game => game.id === selectedGameId)
-                )}
-              />
+              <MatchDetails match={match} />
             </li>
           ))}
         </ol>

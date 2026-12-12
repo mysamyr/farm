@@ -1,8 +1,8 @@
 import type { GameConfig } from '@game/client-core/types';
 
-import { DEFAULT_CONFIG, GAME_RULES } from '@game/game-farm/shared';
 import { GameId, GameColor } from '@game/shared/constants';
 
+import { DEFAULT_CONFIG, GAME_RULES } from '@game/game-farm/shared';
 
 import FarmHelpModal from './components/FarmHelpModal.js';
 import { useGameSubscriptions } from './hooks/useGameSubscriptions.js';

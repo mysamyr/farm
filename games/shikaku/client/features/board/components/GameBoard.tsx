@@ -84,6 +84,7 @@ export function GameBoard({
     <div
       className={`${styles.board} ${styles.gameBoard}`}
       aria-label={t.board}
+      data-sidebar-swipe-disabled="true"
       ref={setBoard}
       style={{ '--columns': level.width } as CSSProperties}
     >

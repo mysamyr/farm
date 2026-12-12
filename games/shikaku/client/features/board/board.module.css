@@ -1,7 +1,6 @@
 .boardScroll {
   container-type: inline-size;
   overflow: auto;
-  padding: 3px;
 }
 
 .board {
@@ -24,7 +23,6 @@
   --cell-gap: min(0.45rem, calc(var(--cell-size) * 0.1));
   --cell-radius: min(0.8rem, calc(var(--cell-size) * 0.18));
   margin-inline: auto;
-  padding: 0.5rem;
   border: 0;
 }
 

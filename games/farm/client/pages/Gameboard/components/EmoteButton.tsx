@@ -30,9 +30,7 @@ interface EmoteButtonProps {
   roomId: string;
 }
 
-function EmoteButton({
-  roomId,
-}: EmoteButtonProps): ReactElement {
+function EmoteButton({ roomId }: EmoteButtonProps): ReactElement {
   const [isThrottled, setIsThrottled] = useState(false);
   const cooldownTimer = useRef<number | undefined>(undefined);
 
@@ -41,7 +39,6 @@ function EmoteButton({
       if (cooldownTimer.current !== undefined) {
         window.clearTimeout(cooldownTimer.current);
       }
-
     };
   }, []);
 
@@ -50,7 +47,6 @@ function EmoteButton({
       if (isThrottled) {
         return;
       }
-
 
       emitGameEvent(
         EVENTS.GAME_ACTION,

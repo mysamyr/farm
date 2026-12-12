@@ -6,10 +6,3 @@ export { useModal } from './useModal.js';
 export { useRoom } from './useRoom.js';
 export { useRoomRole } from './useRoomRole.js';
 export { useSnackbar } from './useSnackbar.js';
-export {
-  SinglePlayerStatisticsContext,
-  useSinglePlayerStatistics,
-  type SinglePlayerResult,
-  type SinglePlayerResultResponse,
-  type ReportSinglePlayerResult,
-} from './useSinglePlayerStatistics.js';

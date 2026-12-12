@@ -93,7 +93,6 @@ function PlayerSkills({
       <div className={styles.skillsGrid}>
         {skillsByType.active.map(renderSkill)}
       </div>
-
     </div>
   );
 }
