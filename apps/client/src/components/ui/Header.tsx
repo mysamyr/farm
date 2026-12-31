@@ -24,6 +24,7 @@ import { useAuth } from '@mysamyr/react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import {
+  APP_TITLE,
   getCatalogPath,
   isGameBoardPathname,
   PATHS,
@@ -33,6 +34,7 @@ import {
   useActiveGame,
   useConnection,
   useGameConfig,
+  usePreferenceControls,
   useTheme,
 } from '../../hooks/index.js';
 import SiteRulesModal from '../modals/SiteRulesModal.js';
@@ -52,8 +54,8 @@ export function Header({ additionalActions }: HeaderProps): ReactElement {
 
   const { online } = useConnection();
   const { showModal } = useModal();
-  const { setLanguage, translation } = useLanguage();
-  const { theme, setTheme } = useTheme();
+  const { translation } = useLanguage();
+  const { theme } = useTheme();
   const { isLoaded, isSignedIn, signOut } = useAuth();
   const { identity } = useIdentity();
   const { activeGame, cleanupCurrentIdleRoom } = useActiveGame();
@@ -61,6 +63,7 @@ export function Header({ additionalActions }: HeaderProps): ReactElement {
   const { isSpectator } = useRoomRole();
   const { showSnackbar } = useSnackbar();
   const { config: gameConfig } = useGameConfig(activeGame);
+  const { changePreference, savingKeys } = usePreferenceControls();
 
   const headerT = translation.header;
   const inGameT = translation.inGame;
@@ -78,9 +81,7 @@ export function Header({ additionalActions }: HeaderProps): ReactElement {
   const languageItems = LANGUAGES_CONFIG.map(item => ({
     key: item.code,
     label: item.name,
-    onSelect: () => {
-      setLanguage(item.code);
-    },
+    onSelect: () => changePreference('language', item.code),
   }));
 
   function closeSidebar() {
@@ -125,7 +126,7 @@ export function Header({ additionalActions }: HeaderProps): ReactElement {
   }
 
   function toggleTheme() {
-    setTheme(isLightTheme ? Theme.DARK : Theme.LIGHT);
+    changePreference('theme', isLightTheme ? Theme.DARK : Theme.LIGHT);
   }
 
   function handleLeaveRoom() {
@@ -245,7 +246,7 @@ export function Header({ additionalActions }: HeaderProps): ReactElement {
           className={styles.logo}
           onClick={() => cleanupCurrentIdleRoom()}
         >
-          Game Hub
+          {APP_TITLE}
         </Link>
         {identity && (
           <div className={styles.onlineIndicator}>
@@ -312,25 +313,29 @@ export function Header({ additionalActions }: HeaderProps): ReactElement {
               items={languageItems}
               align="left"
               triggerClassName={styles.sidebarControl}
+              busy={savingKeys.has('language')}
             />
 
             <Button
               variant={ButtonVariant.SECONDARY}
               className={styles.sidebarControl}
               title={headerT.toggleTheme}
+              aria-busy={savingKeys.has('theme')}
               onClick={toggleTheme}
             >
               {isLightTheme ? headerT.darkMode : headerT.lightMode}
             </Button>
 
-            <Button
-              variant={ButtonVariant.SECONDARY}
-              className={styles.sidebarControl}
-              title={translation.statistics.navigationLabel}
-              onClick={openStatistics}
-            >
-              {translation.statistics.navigationLabel}
-            </Button>
+            {isSignedIn && (
+              <Button
+                variant={ButtonVariant.SECONDARY}
+                className={styles.sidebarControl}
+                title={translation.statistics.navigationLabel}
+                onClick={openStatistics}
+              >
+                {translation.statistics.navigationLabel}
+              </Button>
+            )}
 
             <Button
               variant={ButtonVariant.SECONDARY}

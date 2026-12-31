@@ -1,4 +1,10 @@
-import type { GameId, GameColor, ROOM_STATES } from '../constants/index.js';
+import type {
+  GameId,
+  GameColor,
+  LanguageCode,
+  ROOM_STATES,
+  Theme,
+} from '../constants/index.js';
 
 /**
  * Runtime game metadata provided by the server.
@@ -23,9 +29,38 @@ export interface SinglePlayerGameMetadata extends BaseGameMetadata {
 export type GameMetadata = MultiplayerGameMetadata | SinglePlayerGameMetadata;
 
 /** The signed-in account; `username` is null until the user picks one. */
-export interface Profile {
+export interface PlayerIdentity {
   id: string;
   username: string | null;
+}
+
+export interface Profile extends PlayerIdentity, UserPreferences {}
+
+export interface UserPreferences {
+  language: LanguageCode;
+  theme: Theme;
+}
+
+export interface FavoriteGames {
+  gameIds: GameId[];
+}
+
+export interface MatchRecord {
+  id: string;
+  gameId: GameId;
+  winner: boolean;
+  timestamp: number;
+  durationMs: number;
+  players: number;
+  autoWin?: boolean;
+}
+
+/** One page of the signed-in account's matches, newest first. */
+export interface StatisticsPage {
+  items: MatchRecord[];
+  total: number;
+  page: number;
+  limit: number;
 }
 
 export interface BasePlayer {

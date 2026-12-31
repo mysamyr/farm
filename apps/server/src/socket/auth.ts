@@ -2,7 +2,7 @@ import { ERROR } from '@game/shared/constants';
 
 import { LogLevel } from '../constants/index.js';
 import { getSessionUserId } from '../features/auth/index.js';
-import { getProfile } from '../features/profile/profile.service.js';
+import { getPlayerIdentity } from '../features/profile/profile.service.js';
 import { log } from '../services/logger.js';
 import type { AppSocket } from '../types/index.js';
 
@@ -13,7 +13,7 @@ export async function authenticateSocket(
 ): Promise<void> {
   try {
     const userId = await getSessionUserId(socket.handshake.headers.cookie);
-    const profile = userId ? await getProfile(userId) : null;
+    const profile = userId ? await getPlayerIdentity(userId) : null;
     // A recovered socket keeps its previous data and rooms, so its owner must match.
     const isForeign =
       socket.recovered && socket.data.userId !== undefined

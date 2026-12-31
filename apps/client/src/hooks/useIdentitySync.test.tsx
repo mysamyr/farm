@@ -1,12 +1,14 @@
 import type { ContextType } from 'react';
 
-import { useIdentityStore, useRoomsStore } from '@game/client-core/store';
+import { useIdentityStore, useLanguageStore, useRoomsStore } from '@game/client-core/store';
+import { LanguageCode, Theme } from '@game/shared/constants';
 import { AuthContext } from '@mysamyr/react';
 import { act, render } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { fakeSocket } from '../../../../test/fake-socket.js';
 import { LOCAL_STORAGE_KEY } from '../constants/index.js';
+import { useThemeStore } from '../store/index.js';
 import { createRoom, enterRoom, resetApp, signOut } from '../test/harness.js';
 import { session } from '../test/session.js';
 
@@ -17,7 +19,8 @@ vi.mock('@mysamyr/react', async importOriginal => ({
   ...(await import('../test/session.js')).sessionHooks,
 }));
 
-const PROFILE = { id: 'user', username: 'Anna' };
+const PLAYER = { id: 'user', username: 'Anna' };
+const PROFILE = { ...PLAYER, language: LanguageCode.UA, theme: Theme.DARK };
 const mutateUser = vi.fn<() => Promise<void>>();
 const fetch = vi.fn<typeof globalThis.fetch>();
 const identity = () => useIdentityStore.getState().identity;
@@ -62,7 +65,9 @@ it('connects after sign-in and clears everything after sign-out', async () => {
   const { rerender } = render(app());
   await advance();
 
-  expect(identity()).toEqual(PROFILE);
+  expect(identity()).toEqual(PLAYER);
+  expect(useLanguageStore.getState().language).toBe(LanguageCode.UA);
+  expect(useThemeStore.getState().theme).toBe(Theme.DARK);
   expect(fakeSocket.connect).toHaveBeenCalledOnce();
   expect(localStorage.getItem(LOCAL_STORAGE_KEY.LEGACY_USERNAME)).toBeNull();
 
@@ -72,6 +77,12 @@ it('connects after sign-in and clears everything after sign-out', async () => {
   rerender(app());
 
   expect(identity()).toBeNull();
+  // Visitors keep the appearance the account last used.
+  expect(useLanguageStore.getState().language).toBe(LanguageCode.UA);
+  expect(useThemeStore.getState().theme).toBe(Theme.DARK);
+  expect(
+    JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY.GUEST_PREFERENCES)!)
+  ).toEqual({ language: LanguageCode.UA, theme: Theme.DARK });
   expect(fakeSocket.disconnect).toHaveBeenCalledOnce();
   expect(useRoomsStore.getState()).toMatchObject({
     rooms: [],
@@ -95,7 +106,7 @@ it.each<[string, () => Promise<Response>]>([
   expect(mutateUser).toHaveBeenCalledOnce();
 
   await advance(5000);
-  expect(identity()).toEqual(PROFILE);
+  expect(identity()).toEqual(PLAYER);
 });
 
 it('reconnects after the server refuses the socket', async () => {

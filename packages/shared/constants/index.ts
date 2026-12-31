@@ -1,5 +1,15 @@
 export { ERROR } from './errors.js';
 
+export enum LanguageCode {
+  EN = 'en',
+  UA = 'ua',
+}
+
+export enum Theme {
+  LIGHT = 'light',
+  DARK = 'dark',
+}
+
 export enum GameId {
   farm = 'farm',
   arena = 'arena',

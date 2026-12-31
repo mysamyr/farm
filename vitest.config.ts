@@ -29,6 +29,7 @@ export default defineConfig({
             'games/*/shared/**/*.test.ts',
           ],
           restoreMocks: true,
+          setupFiles: ['./apps/server/src/test/setup.ts'],
           // Set explicitly so a developer's .env never affects the tests.
           env: {
             NODE_ENV: 'test',

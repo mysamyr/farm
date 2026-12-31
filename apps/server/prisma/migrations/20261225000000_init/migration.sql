@@ -1,11 +1,53 @@
 -- Case-insensitive text for unique usernames
 CREATE EXTENSION IF NOT EXISTS citext;
 
+-- CreateEnum
+CREATE TYPE "MatchOutcome" AS ENUM ('WIN', 'LOSS', 'AUTO_WIN');
+
+-- CreateTable
+CREATE TABLE "games" (
+    "id" TEXT NOT NULL,
+    "enabled" BOOLEAN NOT NULL DEFAULT false,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "games_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "user_game_favorites" (
+    "userId" TEXT NOT NULL,
+    "gameId" TEXT NOT NULL,
+
+    CONSTRAINT "user_game_favorites_pkey" PRIMARY KEY ("userId","gameId")
+);
+
+-- CreateTable
+CREATE TABLE "multiplayer_matches" (
+    "id" TEXT NOT NULL,
+    "gameId" TEXT NOT NULL,
+    "finishedAt" TIMESTAMP(3) NOT NULL,
+    "durationMs" BIGINT NOT NULL,
+    "players" INTEGER NOT NULL,
+
+    CONSTRAINT "multiplayer_matches_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "multiplayer_match_results" (
+    "matchId" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "outcome" "MatchOutcome" NOT NULL,
+
+    CONSTRAINT "multiplayer_match_results_pkey" PRIMARY KEY ("matchId","userId")
+);
+
 -- CreateTable
 CREATE TABLE "users" (
     "id" TEXT NOT NULL,
     "email" TEXT NOT NULL,
     "username" CITEXT,
+    "language" TEXT NOT NULL DEFAULT 'en',
+    "theme" TEXT NOT NULL DEFAULT 'light',
     "passwordHash" TEXT,
     "passwordResetTokenHash" TEXT,
     "passwordResetExpiresAt" TIMESTAMP(3),
@@ -70,6 +112,15 @@ CREATE TABLE "email_outbox" (
 );
 
 -- CreateIndex
+CREATE INDEX "user_game_favorites_gameId_idx" ON "user_game_favorites"("gameId");
+
+-- CreateIndex
+CREATE INDEX "multiplayer_matches_gameId_finishedAt_idx" ON "multiplayer_matches"("gameId", "finishedAt");
+
+-- CreateIndex
+CREATE INDEX "multiplayer_match_results_userId_idx" ON "multiplayer_match_results"("userId");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "users_email_key" ON "users"("email");
 
 -- CreateIndex
@@ -112,7 +163,20 @@ CREATE INDEX "email_outbox_status_nextAttemptAt_idx" ON "email_outbox"("status",
 CREATE INDEX "email_outbox_createdAt_idx" ON "email_outbox"("createdAt");
 
 -- AddForeignKey
+ALTER TABLE "user_game_favorites" ADD CONSTRAINT "user_game_favorites_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "user_game_favorites" ADD CONSTRAINT "user_game_favorites_gameId_fkey" FOREIGN KEY ("gameId") REFERENCES "games"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "multiplayer_match_results" ADD CONSTRAINT "multiplayer_match_results_matchId_fkey" FOREIGN KEY ("matchId") REFERENCES "multiplayer_matches"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "multiplayer_match_results" ADD CONSTRAINT "multiplayer_match_results_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "sessions" ADD CONSTRAINT "sessions_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "reauthentication_grants" ADD CONSTRAINT "reauthentication_grants_sessionId_fkey" FOREIGN KEY ("sessionId") REFERENCES "sessions"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+

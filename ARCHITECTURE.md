@@ -13,7 +13,9 @@ This document describes system mechanics. Repository rules and development workf
 
 ## Server flow
 
-- The registry provides catalog metadata for all games and server modules for multiplayer games. Single-player games
+- The registry provides catalog metadata for all games and server modules for multiplayer games. The read-only
+  `games` table enables or disables registered games at runtime; the catalog and room entry points check it on each
+  request. Single-player games
   may optionally register a namespaced Express router, but do not have room modules.
 - Multiplayer actions enter through `game:action`. The core resolves the room and its registered game module, adapts
   Socket.io to `GameHandlerContext`, then calls the module's action handler.

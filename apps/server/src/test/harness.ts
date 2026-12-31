@@ -19,6 +19,7 @@ type Listener = (...args: unknown[]) => void;
 export type TestAck = SocketAck & Record<string, unknown>;
 
 let nextId = 0;
+const ACK_MICROTASKS = 20;
 
 class FakeServerSocket {
   readonly data: { userId: string; player: { id: string; name: string } };
@@ -97,11 +98,15 @@ export function createTestServer() {
       userId,
       socket,
       appSocket,
-      request(event: string, payload: unknown): TestAck {
+      /** Some handlers await a DB lookup first; microtasks keep this independent of fake timers. */
+      async request(event: string, payload: unknown): Promise<TestAck> {
         let response: TestAck | undefined;
         socket.trigger(event, payload, (ack: TestAck) => {
           response = ack;
         });
+        for (let tick = 0; !response && tick < ACK_MICROTASKS; tick++) {
+          await Promise.resolve();
+        }
         if (!response) throw new Error(`"${event}" was not acknowledged`);
         return response;
       },
@@ -116,22 +121,28 @@ export function createTestServer() {
   type Client = ReturnType<typeof connect>;
 
   /** The first client owns the room, the others join it. */
-  function createRoom(game: GameId, clients: Client[]): BaseRoom {
+  async function createRoom(
+    game: GameId,
+    clients: Client[]
+  ): Promise<BaseRoom> {
     const [owner, ...guests] = clients;
-    owner!.request(EVENTS.ROOM_CREATE, { game, name: `Room ${++nextId}` });
+    await owner!.request(EVENTS.ROOM_CREATE, {
+      game,
+      name: `Room ${++nextId}`,
+    });
     const room = getActiveRoom(owner!.id)!;
     for (const guest of guests) {
-      guest.request(EVENTS.ROOM_JOIN, { roomId: room.id });
+      await guest.request(EVENTS.ROOM_JOIN, { roomId: room.id });
     }
     return room;
   }
 
-  function startGame(game: GameId, clients: Client[]): BaseRoom {
-    const room = createRoom(game, clients);
+  async function startGame(game: GameId, clients: Client[]): Promise<BaseRoom> {
+    const room = await createRoom(game, clients);
     const [owner, ...guests] = clients;
-    owner!.request(EVENTS.GAME_START, { roomId: room.id });
+    await owner!.request(EVENTS.GAME_START, { roomId: room.id });
     for (const guest of guests) {
-      guest.request(EVENTS.GAME_REMATCH, { roomId: room.id });
+      await guest.request(EVENTS.GAME_REMATCH, { roomId: room.id });
     }
     return room;
   }

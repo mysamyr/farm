@@ -10,6 +10,10 @@ import { gameRegistry } from '../../games/registry.js';
 import { emitGameStarted, emitGameState } from '../../games/state.service.js';
 import { log } from '../../services/logger.js';
 import type { AppServer } from '../../types/index.js';
+import {
+  recordMatchFinish,
+  trackMatchStart,
+} from '../statistics/statistics.service.js';
 
 import { updateRoomsList } from './room.broadcast.js';
 import { getRoomById } from './room.store.js';
@@ -44,6 +48,7 @@ export function startRoomGame(io: AppServer, room: BaseRoom): void {
   delete room.winner;
   room.state = ROOM_STATES.RUNNING;
   room.startedAt = Date.now();
+  trackMatchStart(io, room, room.startedAt);
 
   gameRegistry.get(room.game).onGameStart?.(io, room);
 
@@ -121,11 +126,16 @@ export function beginMidGameVote(io: AppServer, room: BaseRoom): void {
   broadcastRoom(io, room);
 }
 
-export function beginPostGame(io: AppServer, room: BaseRoom): void {
+export function beginPostGame(
+  io: AppServer,
+  room: BaseRoom,
+  autoWin = false
+): void {
   if (room.state !== ROOM_STATES.FINISHED) {
     return;
   }
 
+  recordMatchFinish(io, room, autoWin);
   clearRematchTimer(room.id);
 
   const minPlayers = gameRegistry.getConfig(room.game).minPlayers;

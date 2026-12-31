@@ -1,14 +1,10 @@
 import { type ComponentType, type Dispatch, type SetStateAction } from 'react';
 
-import type { BaseRoom, Profile } from '@game/shared/types';
+import type { BaseRoom, PlayerIdentity } from '@game/shared/types';
 import { create } from 'zustand';
 
 import languageMap, { LanguageCode } from '../constants/language.js';
 import type { Translation } from '../types/index.js';
-import {
-  getLanguage,
-  setLanguage as setLanguageStorage,
-} from '../utils/language.js';
 
 // ─── Language ────────────────────────────────────────────────────────────────
 
@@ -19,11 +15,10 @@ interface LanguageSlice {
 }
 
 export const useLanguageStore = create<LanguageSlice>((set, get) => ({
-  language: getLanguage(),
-  translation: languageMap[getLanguage()],
+  language: LanguageCode.EN,
+  translation: languageMap[LanguageCode.EN],
   setLanguage: nextLanguage => {
     if (nextLanguage === get().language) return;
-    setLanguageStorage(nextLanguage);
     set({ language: nextLanguage, translation: languageMap[nextLanguage] });
   },
 }));
@@ -32,8 +27,8 @@ export const useLanguageStore = create<LanguageSlice>((set, get) => ({
 
 interface IdentitySlice {
   /** Signed-in player; null while signed out or loading. */
-  identity: Profile | null;
-  setIdentity: (identity: Profile | null) => void;
+  identity: PlayerIdentity | null;
+  setIdentity: (identity: PlayerIdentity | null) => void;
 }
 
 export const useIdentityStore = create<IdentitySlice>(set => ({

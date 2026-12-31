@@ -1,5 +1,4 @@
 export const LOCAL_STORAGE_KEY = {
-  LANGUAGE: 'farm:language',
   CREATE_ROOM_MODE: 'farm:createRoomMode',
 } as const;
 

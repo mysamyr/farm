@@ -53,7 +53,7 @@ function createWinnerHandler<
       data: player.name,
     });
 
-    beginPostGame(io, room);
+    beginPostGame(io, room, true);
   };
 }
 

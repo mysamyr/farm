@@ -1,6 +1,48 @@
+.frame {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+
+.frame .favoriteWrap {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+.favorite {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  box-shadow: var(--shadow-elevation);
+  cursor: pointer;
+}
+
+.favorite[aria-pressed='true'] {
+  color: var(--accent);
+}
+
+.favorite:hover:not(:disabled),
+.favorite:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.favorite:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 .card {
   display: flex;
   flex-direction: column;
+  width: 100%;
   text-align: left;
   padding: 0;
   border: 1px solid transparent;

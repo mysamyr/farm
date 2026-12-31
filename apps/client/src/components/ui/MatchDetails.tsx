@@ -2,8 +2,7 @@ import type { ReactElement } from 'react';
 
 import { LanguageCode } from '@game/client-core/constants';
 import { useLanguage } from '@game/client-core/hooks';
-
-import type { MatchRecord } from '../../types/index.js';
+import type { MatchRecord } from '@game/shared/types';
 
 import styles from './MatchDetails.module.css';
 

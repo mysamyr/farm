@@ -21,6 +21,8 @@ apps/server/src/generated/
 .DS_Store
 
 # Custom
-/assets
+/assets/*
+!/assets/qa-account-preferences.md
+!/assets/qa-game-hub.md
 logs/
 .env

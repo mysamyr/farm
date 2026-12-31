@@ -1,12 +1,17 @@
 import { LanguageCode } from '@game/client-core/constants';
-import { useLanguageStore, useModalStore } from '@game/client-core/store';
+import {
+  useLanguageStore,
+  useModalStore,
+  useSnackbarStore,
+} from '@game/client-core/store';
 import { EVENTS, GameId, ROOM_STATES } from '@game/shared/constants';
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { fakeSocket } from '../../../../../test/fake-socket.js';
 import '../../bootstrap.js';
-import { Theme } from '../../constants/index.js';
+import { LOCAL_STORAGE_KEY, Theme } from '../../constants/index.js';
 import { gameRegistry } from '../../games/registry.js';
 import { useThemeStore } from '../../store/index.js';
 import {
@@ -16,6 +21,7 @@ import {
   path,
   renderAt,
   resetApp,
+  signIn,
   signOut,
   snackbar,
   t,
@@ -51,6 +57,7 @@ describe('Header', () => {
     openMenu();
 
     expect(query(new RegExp(h.signOut))).toBeNull();
+    expect(query(t.statistics.navigationLabel)).toBeNull();
     expect(screen.queryByText(h.online(0))).toBeNull();
     click(h.signUp);
     expect(path()).toBe('/sign-up');
@@ -73,7 +80,29 @@ describe('Header', () => {
     expect(modal()).toBe(gameRegistry.get(GameId.farm).HelpModal);
   });
 
-  it('switches the theme and the language', () => {
+  const storedPreferences = () =>
+    JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY.GUEST_PREFERENCES) ?? 'null') as unknown;
+  const patchBodies = (fetch: ReturnType<typeof vi.fn>) =>
+    fetch.mock.calls.map(([, init]) => (init as RequestInit).body);
+  /** A fetch whose responses are released one by one by the test. */
+  function deferredFetch() {
+    const responses: ((response: Response) => void)[] = [];
+    const fetch = vi.fn(
+      () => new Promise<Response>(resolve => responses.push(resolve))
+    );
+    vi.stubGlobal('fetch', fetch);
+    const respond = (status: number) =>
+      act(async () => {
+        responses.shift()!(new Response(null, { status }));
+        await Promise.resolve();
+      });
+    return { fetch, respond };
+  }
+
+  it('keeps visitor preferences on this device', () => {
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    signOut();
     openMenu();
 
     fireEvent.click(screen.getByTitle(h.toggleTheme));
@@ -82,8 +111,87 @@ describe('Header', () => {
     fireEvent.click(screen.getByTitle(h.changeLanguage));
     fireEvent.click(screen.getAllByRole('menuitem').at(-1)!);
     const { language, translation } = useLanguageStore.getState();
-    expect(language).not.toBe(LanguageCode.EN);
+    expect(language).toBe(LanguageCode.UA);
     expect(translation).not.toBe(t);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(storedPreferences()).toEqual({ language: LanguageCode.UA, theme: Theme.DARK });
+  });
+
+  it('applies signed-in preferences at once and saves each to the account', async () => {
+    const { fetch, respond } = deferredFetch();
+    openMenu();
+    const themeButton = screen.getByTitle(h.toggleTheme);
+
+    fireEvent.click(themeButton);
+    fireEvent.click(screen.getByTitle(h.changeLanguage));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Українська' }));
+
+    expect(useThemeStore.getState().theme).toBe(Theme.DARK);
+    expect(useLanguageStore.getState().language).toBe(LanguageCode.UA);
+    expect(themeButton.getAttribute('aria-busy')).toBe('true');
+    expect(fetch.mock.calls).toEqual([
+      ['/api/profile/preferences', expect.objectContaining({ method: 'PATCH', body: '{"theme":"dark"}' })],
+      ['/api/profile/preferences', expect.objectContaining({ method: 'PATCH', body: '{"language":"ua"}' })],
+    ]);
+
+    await respond(204);
+    await respond(204);
+    expect(themeButton.getAttribute('aria-busy')).toBe('false');
+    expect(localStorage).toHaveLength(0);
+  });
+
+  it('saves the latest choice after a save in progress', async () => {
+    const { fetch, respond } = deferredFetch();
+    openMenu();
+
+    const toggle = () => fireEvent.click(screen.getByTitle(h.toggleTheme));
+    toggle();
+    toggle();
+    toggle();
+    expect(useThemeStore.getState().theme).toBe(Theme.DARK);
+    expect(patchBodies(fetch)).toEqual(['{"theme":"dark"}']);
+
+    await respond(204);
+    expect(patchBodies(fetch)).toEqual(['{"theme":"dark"}']);
+
+    toggle();
+    toggle();
+    await respond(204);
+    expect(patchBodies(fetch)).toEqual(['{"theme":"dark"}', '{"theme":"light"}', '{"theme":"dark"}']);
+    await respond(204);
+    expect(useThemeStore.getState().theme).toBe(Theme.DARK);
+  });
+
+  it('restores the last saved value when a save fails', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { respond } = deferredFetch();
+    openMenu();
+
+    fireEvent.click(screen.getByTitle(h.toggleTheme));
+    expect(useThemeStore.getState().theme).toBe(Theme.DARK);
+    await respond(500);
+
+    expect(snackbar()).toBe(t.errors.savePreferencesFailed);
+    expect(useThemeStore.getState().theme).toBe(Theme.LIGHT);
+  });
+
+  it('ignores saves that finish after the account changed', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { respond } = deferredFetch();
+    const { rerender } = renderAt('/', <Header />);
+    fireEvent.click(screen.getByTitle(h.openMenu));
+    fireEvent.click(screen.getByTitle(h.toggleTheme));
+
+    signIn('Ben', 'ben');
+    rerender(
+      <MemoryRouter>
+        <Header />
+      </MemoryRouter>
+    );
+    await respond(500);
+
+    expect(snackbar()).toBe(useSnackbarStore.getInitialState().message);
+    expect(useThemeStore.getState().theme).toBe(Theme.DARK);
   });
 
   it('leaves the room before signing out', async () => {

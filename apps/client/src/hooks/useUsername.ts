@@ -2,11 +2,8 @@ import { useCallback } from 'react';
 
 import { useIdentity } from '@game/client-core/hooks';
 
-import {
-  isValidUsername,
-  saveUsername,
-  type SaveUsernameResult,
-} from '../utils/index.js';
+import { saveUsername, type SaveUsernameResult } from '../api/profile.js';
+import { isValidUsername } from '../utils/index.js';
 
 export function useUsername(): {
   username: string;

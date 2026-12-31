@@ -8,7 +8,14 @@ import {
 } from '@game/client-core/socket';
 import { AuthContext, useUser } from '@mysamyr/react';
 
-import { clearLegacyIdentity, fetchProfile } from '../utils/index.js';
+import { fetchProfile } from '../api/profile.js';
+import { useProfileStore } from '../store/index.js';
+import {
+  clearLegacyIdentity,
+  getActivePreferences,
+  setActivePreferences,
+  writeGuestPreferences,
+} from '../utils/index.js';
 
 import { useConnection } from './useConnection.js';
 
@@ -52,11 +59,14 @@ export function useIdentitySync(): void {
         if (profile.id !== userId) {
           throw new Error('Profile belongs to another session');
         }
-        setIdentity(profile);
+        setActivePreferences(profile);
+        setIdentity({ id: profile.id, username: profile.username });
+        useProfileStore.getState().setSettledUserId(userId);
         connectSocket();
       } catch (error) {
         if (controller.signal.aborted) return;
         console.warn('Failed to load profile', error);
+        useProfileStore.getState().setSettledUserId(userId);
         recheckSession(() => void loadProfile());
       }
     };
@@ -72,6 +82,9 @@ export function useIdentitySync(): void {
       unsubscribeRejected();
       disconnectSocket();
       setIdentity(null);
+      useProfileStore.getState().setSettledUserId(null);
+      // Signed-out visitors keep the appearance the account last used.
+      writeGuestPreferences(getActivePreferences());
       setRooms([]);
       setCurrentRoom(null);
       setRejoinSettled(false);

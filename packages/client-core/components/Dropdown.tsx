@@ -24,6 +24,7 @@ type DropdownProps = {
   menuClassName?: string;
   align?: 'left' | 'right';
   disabled?: boolean;
+  busy?: boolean;
 };
 
 export default function Dropdown({
@@ -35,6 +36,7 @@ export default function Dropdown({
   menuClassName,
   align = 'left',
   disabled = false,
+  busy = false,
 }: DropdownProps): ReactElement {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -52,6 +54,7 @@ export default function Dropdown({
         title={triggerTitle}
         aria-expanded={isOpen}
         aria-haspopup="menu"
+        aria-busy={busy}
         disabled={disabled}
         onClick={() => setIsOpen(open => !open)}
       >

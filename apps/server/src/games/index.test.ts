@@ -11,25 +11,27 @@ beforeEach(() => {
 afterEach(clearRooms);
 
 describe('game actions', () => {
-  it('reach the game of the room', () => {
+  it('reach the game of the room', async () => {
     const anna = server.connect('Anna');
     const ben = server.connect('Ben');
-    const room = server.startGame(GameId.farm, [anna, ben]);
+    const room = await server.startGame(GameId.farm, [anna, ben]);
 
     expect(
-      anna.request(EVENTS.GAME_ACTION, {
-        roomId: room.id,
-        action: { type: 'SEND_EMOTE', emoteId: 'fire' },
-      }).ok
+      (
+        await anna.request(EVENTS.GAME_ACTION, {
+          roomId: room.id,
+          action: { type: 'SEND_EMOTE', emoteId: 'fire' },
+        })
+      ).ok
     ).toBe(true);
     expect(server.sent(EVENTS.GAME_EFFECT, room.id)).toHaveLength(1);
   });
 
-  it('report errors in the reply and as an event', () => {
+  it('report errors in the reply and as an event', async () => {
     const anna = server.connect('Anna');
     const ben = server.connect('Ben');
     const eve = server.connect('Eve');
-    const room = server.startGame(GameId.farm, [anna, ben]);
+    const room = await server.startGame(GameId.farm, [anna, ben]);
     const waiting =
       (room as unknown as { order: string[] }).order[1] === anna.id
         ? anna
@@ -41,9 +43,9 @@ describe('game actions', () => {
       [eve, room.id, ERROR.PLAYER_NOT_FOUND],
       [eve, 'gone', ERROR.ROOM_NOT_FOUND],
     ] as const) {
-      expect(client.request(EVENTS.GAME_ACTION, { roomId, action }).error).toBe(
-        code
-      );
+      expect(
+        (await client.request(EVENTS.GAME_ACTION, { roomId, action })).error
+      ).toBe(code);
       expect(client.socket.emitted.at(-1)).toEqual({
         event: EVENTS.GAME_ERROR,
         payload: { code },
@@ -51,11 +53,11 @@ describe('game actions', () => {
     }
   });
 
-  it('send each arena player only what they may see', () => {
+  it('send each arena player only what they may see', async () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.99);
     const anna = server.connect('Anna');
     const ben = server.connect('Ben');
-    const room = server.startGame(GameId.arena, [anna, ben]);
+    const room = await server.startGame(GameId.arena, [anna, ben]);
     const skills = [
       'bleed_strike',
       'viper_strike',
@@ -66,10 +68,12 @@ describe('game actions', () => {
     ];
 
     expect(
-      anna.request(EVENTS.GAME_ACTION, {
-        roomId: room.id,
-        action: { type: 'PLAYER_UPDATE', ready: true, skills },
-      }).ok
+      (
+        await anna.request(EVENTS.GAME_ACTION, {
+          roomId: room.id,
+          action: { type: 'PLAYER_UPDATE', ready: true, skills },
+        })
+      ).ok
     ).toBe(true);
 
     const seenBy = (id: string) =>

@@ -1,7 +1,6 @@
 import { type ReactNode, useCallback, useEffect } from 'react';
 
 import { Button } from '@game/client-core/components';
-import { LanguageCode } from '@game/client-core/constants';
 import {
   useIdentity,
   useLanguage,
@@ -12,7 +11,7 @@ import {
 import { useModalStore } from '@game/client-core/store';
 import { GameColor } from '@game/shared/constants';
 import { isMultiplayerGame, isSinglePlayerGame } from '@game/shared/utils';
-import { AuthProvider } from '@mysamyr/react';
+import { AuthProvider, useAuth, useUser } from '@mysamyr/react';
 import { AuthNotifications } from '@mysamyr/ui';
 import {
   BrowserRouter,
@@ -31,15 +30,16 @@ import {
   ModalHost,
   RematchModal,
   Snackbar,
+  StatisticsModal,
 } from './components/index.js';
 import { MainLayout } from './components/layout/MainLayout.js';
 import { RequireAuth } from './components/layout/RequireAuth.js';
-import { PATHS, getCatalogPath } from './constants/index.js';
+import { APP_TITLE, PATHS, getCatalogPath } from './constants/index.js';
 import { GameContainer } from './games/index.js';
 import {
   useActiveGame,
   useChatSubscriptions,
-  useGameStatisticsRecorder,
+  useFavoritesLoader,
   useGames,
   useGamesLoader,
   useIdentitySync,
@@ -59,7 +59,13 @@ import {
 } from './pages/Auth/index.js';
 import CatalogPage from './pages/Catalog/index.js';
 import GamePage from './pages/GamePage/index.js';
-import { applyAccentColor, applyTheme } from './utils/index.js';
+import { useProfileStore } from './store/index.js';
+import {
+  applyAccentColor,
+  applyDocumentLanguage,
+  applyTheme,
+  toDocumentLanguage,
+} from './utils/index.js';
 
 function GamePlayPage() {
   const { activeGame } = useActiveGame();
@@ -77,7 +83,15 @@ function AppContent() {
   const { currentRoom } = useRoom();
   const { activeGame } = useActiveGame();
   const { theme } = useTheme();
+  const { language } = useLanguage();
   const { identity } = useIdentity();
+  const { isLoaded: authLoaded, isSignedIn } = useAuth();
+  const userId = useUser().user?.id;
+  const profileSettled = useProfileStore(
+    state => state.settledUserId !== null && state.settledUserId === userId
+  );
+  // Wait for the account preferences so signed-in users never see another appearance first.
+  const preferencesReady = authLoaded && (!isSignedIn || profileSettled);
   const { isValid: hasUsername } = useUsername();
   const needsUsername = identity !== null && !hasUsername;
   const location = useLocation();
@@ -90,16 +104,19 @@ function AppContent() {
 
   const gameMetadata = activeGame ? getGame(activeGame) : undefined;
   const accentColor = gameMetadata?.color ?? GameColor.purple;
+  const documentTitle = gameMetadata
+    ? `${gameMetadata.name} · ${APP_TITLE}`
+    : APP_TITLE;
 
   useGamesLoader();
 
   useIdentitySync();
 
+  useFavoritesLoader();
+
   useRoomSubscriptions();
 
   useChatSubscriptions();
-
-  useGameStatisticsRecorder();
 
   useUnloadWarning(isSinglePlayerGame(gameMetadata) ? null : currentRoom);
 
@@ -108,8 +125,16 @@ function AppContent() {
   }, [accentColor]);
 
   useEffect(() => {
+    document.title = documentTitle;
+  }, [documentTitle]);
+
+  useEffect(() => {
     applyTheme(theme);
   }, [theme]);
+
+  useEffect(() => {
+    applyDocumentLanguage(language);
+  }, [language]);
 
   useEffect(() => {
     if (modal?.closeOnNavigate === false) {
@@ -117,6 +142,12 @@ function AppContent() {
     }
     requestCloseModal();
   }, [location.pathname, modal?.closeOnNavigate, requestCloseModal]);
+
+  useEffect(() => {
+    if (isSignedIn) return;
+    const { modal: activeModal, closeModal } = useModalStore.getState();
+    if (activeModal?.component === StatisticsModal) closeModal();
+  }, [isSignedIn]);
 
   useEffect(() => {
     if (!needsUsername) {
@@ -131,7 +162,7 @@ function AppContent() {
     };
   }, [needsUsername, showModal]);
 
-  if (gamesLoading && games.length === 0) {
+  if (!preferencesReady || (gamesLoading && games.length === 0)) {
     return (
       <div
         style={{
@@ -215,7 +246,7 @@ function AppAuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthProvider
       apiBaseUrl=""
-      locale={language === LanguageCode.UA ? 'uk' : 'en'}
+      locale={toDocumentLanguage(language)}
       navigate={navigate}
     >
       {children}

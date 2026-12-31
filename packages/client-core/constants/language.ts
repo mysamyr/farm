@@ -1,4 +1,4 @@
-import { ERROR, VALIDATION } from '@game/shared/constants';
+import { ERROR, LanguageCode, VALIDATION } from '@game/shared/constants';
 
 import type { Language, Translation } from '../types/language.js';
 
@@ -25,10 +25,7 @@ function formatStatisticsDuration(
   return parts.join(' ');
 }
 
-export enum LanguageCode {
-  EN = 'en',
-  UA = 'ua',
-}
+export { LanguageCode };
 
 export const LANGUAGES_CONFIG: Language[] = [
   {
@@ -57,6 +54,7 @@ const translations: Record<LanguageCode, Translation> = {
       [ERROR.ALREADY_IN_ROOM]: 'You are already in a room.',
       [ERROR.ROOM_NOT_FOUND]: 'Room not found.',
       [ERROR.GAME_NOT_FOUND]: 'Game not found.',
+      [ERROR.GAME_UNAVAILABLE]: 'This game is currently unavailable.',
       [ERROR.ROOM_FULL]: 'Room is full.',
       [ERROR.ROOM_NAME_TAKEN]:
         'A room with this name already exists. Please try again.',
@@ -94,6 +92,8 @@ const translations: Record<LanguageCode, Translation> = {
       apiErrorOnCreatingRoom: 'Error creating room: ',
       usernameSaveFailed: 'Could not save your name. Please try again.',
       signOutFailed: 'Could not sign out. Please try again.',
+      savePreferencesFailed:
+        'Could not save your preference. Please try again.',
     },
     catalog: {
       registrationRequired: 'You need to be registered to play this game.',
@@ -104,6 +104,12 @@ const translations: Record<LanguageCode, Translation> = {
       empty: 'No games available right now.',
       singlePlayerSection: 'Single player',
       multiplayerSection: 'Multiplayer',
+      favoritesSection: 'Favorites',
+      addFavorite: (gameName: string): string => `Add ${gameName} to favorites`,
+      removeFavorite: (gameName: string): string =>
+        `Remove ${gameName} from favorites`,
+      favoritesLoadFailed: 'Could not load favorites. Retrying shortly.',
+      favoritesSaveFailed: 'Could not save your favorite. Please try again.',
       showMore: (count: number): string => `Show ${count} more`,
       showLess: 'Show less',
     },
@@ -169,6 +175,9 @@ const translations: Record<LanguageCode, Translation> = {
       selectGame: 'Select game',
       recentMatches: 'Recent matches',
       noMatches: 'No matches recorded yet.',
+      pages: 'Match history pages',
+      previousPage: 'Previous',
+      nextPage: 'Next',
       win: 'Win',
       loss: 'Loss',
       autoWin: 'Auto win',
@@ -183,7 +192,7 @@ const translations: Record<LanguageCode, Translation> = {
       reset: 'Reset Statistics',
       resetConfirmTitle: 'Reset all statistics?',
       resetConfirmMessage:
-        'This will permanently remove match history for every game on this browser.',
+        'This will permanently remove match history for every game from your account.',
       resetConfirm: 'Clear All',
       lastMatch: 'Last played match',
     },
@@ -197,6 +206,7 @@ const translations: Record<LanguageCode, Translation> = {
       noActiveRooms: 'No rooms.',
       createRoom: 'Create a room to start.',
       roomRules: 'Rules',
+      roomName: 'Room name',
       players: 'Players',
     },
     protectedRoom: {
@@ -293,6 +303,7 @@ const translations: Record<LanguageCode, Translation> = {
       [ERROR.ALREADY_IN_ROOM]: 'Ви вже в кімнаті.',
       [ERROR.ROOM_NOT_FOUND]: 'Кімнату не знайдено.',
       [ERROR.GAME_NOT_FOUND]: 'Гру не знайдено.',
+      [ERROR.GAME_UNAVAILABLE]: 'Ця гра зараз недоступна.',
       [ERROR.ROOM_FULL]: 'Кімната переповнена.',
       [ERROR.ROOM_NAME_TAKEN]:
         'Кімната з такою назвою вже існує. Спробуйте ще раз.',
@@ -330,10 +341,21 @@ const translations: Record<LanguageCode, Translation> = {
       apiErrorOnCreatingRoom: 'Помилка при створенні кімнати: ',
       usernameSaveFailed: 'Не вдалося зберегти імʼя. Спробуйте ще раз.',
       signOutFailed: 'Не вдалося вийти. Спробуйте ще раз.',
+      savePreferencesFailed:
+        'Не вдалося зберегти налаштування. Спробуйте ще раз.',
     },
     catalog: {
       singlePlayerSection: 'Одиночні ігри',
       multiplayerSection: 'Багатокористувацькі ігри',
+      favoritesSection: 'Улюблені',
+      addFavorite: (gameName: string): string =>
+        `Додати ${gameName} до улюблених`,
+      removeFavorite: (gameName: string): string =>
+        `Видалити ${gameName} з улюблених`,
+      favoritesLoadFailed:
+        'Не вдалося завантажити улюблені ігри. Незабаром спробуємо ще раз.',
+      favoritesSaveFailed:
+        'Не вдалося зберегти улюблену гру. Спробуйте ще раз.',
       showMore: (count: number): string => `Показати ще ${count}`,
       showLess: 'Згорнути',
       registrationRequired: 'Щоб грати в цю гру, потрібно зареєструватися.',
@@ -412,6 +434,9 @@ const translations: Record<LanguageCode, Translation> = {
       selectGame: 'Оберіть гру',
       recentMatches: 'Останні матчі',
       noMatches: 'Зіграних матчів ще немає.',
+      pages: 'Сторінки історії матчів',
+      previousPage: 'Назад',
+      nextPage: 'Далі',
       win: 'Перемога',
       loss: 'Поразка',
       autoWin: 'Авто-виграш',
@@ -433,7 +458,7 @@ const translations: Record<LanguageCode, Translation> = {
       reset: 'Скинути статистику',
       resetConfirmTitle: 'Скинути всю статистику?',
       resetConfirmMessage:
-        'Це назавжди видалить історію матчів усіх ігор у цьому браузері.',
+        'Це назавжди видалить історію матчів усіх ігор з вашого облікового запису.',
       resetConfirm: 'Очистити все',
       lastMatch: 'Останній зіграний матч',
     },
@@ -447,6 +472,7 @@ const translations: Record<LanguageCode, Translation> = {
       noActiveRooms: 'Немає кімнат.',
       createRoom: 'Створіть кімнату щоб розпочати.',
       roomRules: 'Правила',
+      roomName: 'Назва кімнати',
       players: 'Гравців',
     },
     protectedRoom: {

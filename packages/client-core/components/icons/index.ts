@@ -5,3 +5,4 @@ export { default as EyeIcon } from './EyeIcon.js';
 export { default as LockIcon } from './LockIcon.js';
 export { default as RematchIcon } from './RematchIcon.js';
 export { default as SendIcon } from './SendIcon.js';
+export { default as StarIcon } from './StarIcon.js';

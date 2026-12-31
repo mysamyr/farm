@@ -2,14 +2,14 @@ import { ERROR } from '@game/shared/constants';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { getSessionUserId } from '../features/auth/index.js';
-import { getProfile } from '../features/profile/profile.service.js';
+import { getPlayerIdentity } from '../features/profile/profile.service.js';
 import type { AppSocket } from '../types/index.js';
 
 import { authenticateSocket } from './auth.js';
 
 vi.mock('../features/auth/index.js', () => ({ getSessionUserId: vi.fn() }));
 vi.mock('../features/profile/profile.service.js', () => ({
-  getProfile: vi.fn(),
+  getPlayerIdentity: vi.fn(),
 }));
 
 async function authenticate(socket: object = {}) {
@@ -27,7 +27,10 @@ async function authenticate(socket: object = {}) {
 
 beforeEach(() => {
   vi.mocked(getSessionUserId).mockResolvedValue('user');
-  vi.mocked(getProfile).mockResolvedValue({ id: 'user', username: 'Anna' });
+  vi.mocked(getPlayerIdentity).mockResolvedValue({
+    id: 'user',
+    username: 'Anna',
+  });
 });
 
 it('attaches the account to the socket', async () => {
@@ -39,13 +42,16 @@ it('attaches the account to the socket', async () => {
 });
 
 it('leaves the name empty until the user picks one', async () => {
-  vi.mocked(getProfile).mockResolvedValue({ id: 'user', username: null });
+  vi.mocked(getPlayerIdentity).mockResolvedValue({
+    id: 'user',
+    username: null,
+  });
 
   expect((await authenticate()).data.player.name).toBe('');
 });
 
 it('rejects visitors and deleted accounts', async () => {
-  vi.mocked(getProfile).mockResolvedValue(null);
+  vi.mocked(getPlayerIdentity).mockResolvedValue(null);
   expect((await authenticate()).error).toBe(ERROR.NOT_AUTHENTICATED);
 
   vi.mocked(getSessionUserId).mockResolvedValue(null);

@@ -9,26 +9,80 @@ datasource db {
   provider = "postgresql"
 }
 
+model Game {
+  id        String   @id
+  enabled   Boolean  @default(false)
+  updatedAt DateTime @default(now()) @updatedAt
+  favorites UserGameFavorite[]
+
+  @@map("games")
+}
+
+model UserGameFavorite {
+  userId String
+  gameId String
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game   Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@id([userId, gameId])
+  @@index([gameId])
+  @@map("user_game_favorites")
+}
+
+enum MatchOutcome {
+  WIN
+  LOSS
+  AUTO_WIN
+}
+
+model MultiplayerMatch {
+  id           String                   @id @default(cuid())
+  gameId       String
+  finishedAt   DateTime
+  durationMs   BigInt
+  players      Int
+  participants MultiplayerMatchResult[]
+
+  @@index([gameId, finishedAt])
+  @@map("multiplayer_matches")
+}
+
+model MultiplayerMatchResult {
+  matchId String
+  userId  String
+  outcome MatchOutcome
+  match   MultiplayerMatch @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  user    User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([matchId, userId])
+  @@index([userId])
+  @@map("multiplayer_match_results")
+}
+
 // Keychain models (@mysamyr/db-prisma/schema.prisma). `User.username` is ours:
 // Keychain creates users without it, so it has to stay nullable.
 model User {
-  id                          String    @id @default(cuid())
-  email                       String    @unique
-  username                    String?   @unique @db.Citext
+  id                          String                   @id @default(cuid())
+  email                       String                   @unique
+  username                    String?                  @unique @db.Citext
+  language                    String                   @default("en")
+  theme                       String                   @default("light")
   passwordHash                String?
-  passwordResetTokenHash      String?   @unique
+  passwordResetTokenHash      String?                  @unique
   passwordResetExpiresAt      DateTime?
-  isEmailVerified             Boolean   @default(false)
-  verificationTokenHash       String?   @unique
+  isEmailVerified             Boolean                  @default(false)
+  verificationTokenHash       String?                  @unique
   verificationTokenExpiresAt  DateTime?
-  googleId                    String?   @unique
+  googleId                    String?                  @unique
   lastVerificationEmailSentAt DateTime?
   pendingEmail                String?
-  pendingEmailTokenHash       String?   @unique
+  pendingEmailTokenHash       String?                  @unique
   pendingEmailTokenExpiresAt  DateTime?
-  createdAt                   DateTime  @default(now())
-  updatedAt                   DateTime  @updatedAt
+  createdAt                   DateTime                 @default(now())
+  updatedAt                   DateTime                 @updatedAt
   sessions                    Session[]
+  matchResults                MultiplayerMatchResult[]
+  favorites                   UserGameFavorite[]
 
   @@map("users")
 }

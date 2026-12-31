@@ -69,14 +69,18 @@ describe('active room', () => {
   it('renames only to a new valid name', () => {
     enterRoom();
     open();
-    const input = screen.getByDisplayValue('Barn');
+    const input = screen.getByRole('textbox', { name: t.dashboard.roomName });
     const rename = (value: string) => {
       fireEvent.change(input, { target: { value } });
       fireEvent.blur(input);
     };
 
     rename('ab');
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByRole('alert').textContent).toBe(t.errors.roomNameTooShort);
+    expect(input.getAttribute('aria-describedby')).toBe(screen.getByRole('alert').id);
     rename(' Barn ');
+    expect(screen.getByRole('alert').textContent).toBe('');
     expect(fakeSocket.sent(EVENTS.ROOM_UPDATE)).toEqual([]);
     rename(' Mill ');
     expect(fakeSocket.sent(EVENTS.ROOM_UPDATE)).toEqual([

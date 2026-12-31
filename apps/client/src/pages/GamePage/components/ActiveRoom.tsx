@@ -1,4 +1,4 @@
-import { type ReactElement, useCallback, useState } from 'react';
+import { type ReactElement, useCallback, useId, useState } from 'react';
 
 import { Button, Slider } from '@game/client-core/components';
 import { ButtonVariant } from '@game/client-core/constants';
@@ -109,38 +109,52 @@ function RoomNameInput({
   room: BaseRoom;
   onAck: (res: SocketAck) => void;
 }): ReactElement {
+  const { translation } = useLanguage();
+  const errorId = useId();
   const [roomName, setRoomName] = useState(room.name);
+  const [showError, setShowError] = useState(false);
   const isInvalid = !isValidRoomName(roomName);
+  const error = showError && isInvalid ? translation.errors.roomNameTooShort : null;
 
   return (
-    <input
-      type="text"
-      className={classNames(
-        styles.roomName,
-        isInvalid && styles.roomNameInvalid
-      )}
-      value={roomName}
-      maxLength={VALIDATION.ROOM_NAME.MAX_LENGTH}
-      onChange={event => {
-        const nextValue = event.target.value;
-        if (graphemeLength(nextValue) > VALIDATION.ROOM_NAME.MAX_LENGTH) {
-          return;
-        }
-        setRoomName(nextValue);
-      }}
-      onBlur={() => {
-        const nextName = roomName.trim();
-        if (!isValidRoomName(nextName) || nextName === room.name) {
-          return;
-        }
+    <>
+      <input
+        type="text"
+        className={classNames(
+          styles.roomName,
+          isInvalid && styles.roomNameInvalid
+        )}
+        aria-label={translation.dashboard.roomName}
+        aria-invalid={isInvalid}
+        aria-describedby={error ? errorId : undefined}
+        value={roomName}
+        maxLength={VALIDATION.ROOM_NAME.MAX_LENGTH}
+        onChange={event => {
+          const nextValue = event.target.value;
+          if (graphemeLength(nextValue) > VALIDATION.ROOM_NAME.MAX_LENGTH) {
+            return;
+          }
+          setRoomName(nextValue);
+        }}
+        onBlur={() => {
+          const nextName = roomName.trim();
+          setShowError(!isValidRoomName(nextName));
+          if (!isValidRoomName(nextName) || nextName === room.name) {
+            return;
+          }
 
-        emitEvent(
-          EVENTS.ROOM_UPDATE,
-          { roomId: room.id, name: nextName },
-          onAck
-        );
-      }}
-    />
+          emitEvent(
+            EVENTS.ROOM_UPDATE,
+            { roomId: room.id, name: nextName },
+            onAck
+          );
+        }}
+      />
+      {/* Announced to assistive technology; the invalid border is the visual cue. */}
+      <span id={errorId} role="alert" className={styles.visuallyHidden}>
+        {error}
+      </span>
+    </>
   );
 }
 

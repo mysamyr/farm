@@ -1,6 +1,7 @@
 import {
   ERROR,
   EVENTS,
+  type GameId,
   NOTIFICATION_TYPES,
   ROOM_STATES,
   VALIDATION,
@@ -23,6 +24,7 @@ import type {
 import { isValidRoomPassword } from '@game/shared/utils';
 
 import { LogLevel } from '../../constants/index.js';
+import { isGameEnabled } from '../../games/availability.js';
 import { gameRegistry } from '../../games/index.js';
 import { projectRoomState } from '../../games/state.service.js';
 import { log } from '../../services/logger.js';
@@ -51,6 +53,44 @@ import {
   updateRoomsList,
 } from './room.service.js';
 import { getRoomPassword } from './room.store.js';
+
+/**
+ * Runs `handler` only while the resolved game is enabled. The handler starts after the
+ * availability lookup, so it validates against the room state at that moment.
+ */
+function requireEnabledGame<TPayload>(
+  resolveGame: (req: TPayload) => GameId | undefined,
+  handler: (req: TPayload, ack?: AckFunc) => void
+): (req: TPayload, ack?: AckFunc) => void {
+  async function run(req: TPayload, ack?: AckFunc): Promise<void> {
+    const gameId = resolveGame(req);
+    if (gameId) {
+      let enabled: boolean;
+      try {
+        enabled = await isGameEnabled(gameId);
+      } catch (error) {
+        log(LogLevel.ERROR, 'game:availability:error', {
+          gameId,
+          error: String(error),
+        });
+        enabled = false;
+      }
+      if (!enabled) {
+        ack?.({ ok: false, error: ERROR.GAME_UNAVAILABLE });
+        return;
+      }
+    }
+    handler(req, ack);
+  }
+  return (req, ack) => {
+    run(req, ack).catch((error: unknown) => {
+      log(LogLevel.ERROR, 'room:handler:error', { error: String(error) });
+    });
+  };
+}
+
+const roomGame = (req: RoomIdPayload | undefined): GameId | undefined =>
+  req ? getRoomById(req.roomId)?.game : undefined;
 
 function createRoomPlayer(player: BasePlayer): BasePlayer {
   return {
@@ -540,16 +580,31 @@ const rematchDeclineHandler =
   };
 
 export function registerRoomFeature(io: AppServer, socket: AppSocket): void {
-  socket.on(EVENTS.ROOM_CREATE, createRoomHandler(io, socket));
+  socket.on(
+    EVENTS.ROOM_CREATE,
+    requireEnabledGame(
+      req => (req?.game && gameRegistry.has(req.game) ? req.game : undefined),
+      createRoomHandler(io, socket)
+    )
+  );
   socket.on(EVENTS.ROOM_UPDATE, updateRoomHandler(io, socket));
-  socket.on(EVENTS.ROOM_JOIN, joinRoomHandler(io, socket));
+  socket.on(
+    EVENTS.ROOM_JOIN,
+    requireEnabledGame(roomGame, joinRoomHandler(io, socket))
+  );
   socket.on(EVENTS.ROOM_SPECTATE, spectateRoomHandler(io, socket));
   socket.on(EVENTS.ROOM_LEAVE, leaveRoomHandler(io, socket));
   socket.on(EVENTS.ROOM_KICK, kickRoomHandler(io, socket));
   socket.on(EVENTS.ROOM_CLOSE, closeRoomHandler(io, socket));
   socket.on(EVENTS.ROOM_REJOIN, rejoinRoomHandler(io, socket));
-  socket.on(EVENTS.GAME_START, startGameHandler(io, socket));
-  socket.on(EVENTS.GAME_REMATCH, rematchHandler(io, socket));
+  socket.on(
+    EVENTS.GAME_START,
+    requireEnabledGame(roomGame, startGameHandler(io, socket))
+  );
+  socket.on(
+    EVENTS.GAME_REMATCH,
+    requireEnabledGame(roomGame, rematchHandler(io, socket))
+  );
   socket.on(EVENTS.GAME_REMATCH_DECLINE, rematchDeclineHandler(io, socket));
   socket.on(EVENTS.GAME_RETURN_TO_LOBBY, returnToLobbyHandler(io, socket));
 }

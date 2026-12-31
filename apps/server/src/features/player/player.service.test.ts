@@ -19,16 +19,16 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function startMatch() {
+async function startMatch() {
   const anna = server.connect('Anna');
   const ben = server.connect('Ben');
-  return { anna, ben, room: server.startGame(GameId.farm, [anna, ben]) };
+  return { anna, ben, room: await server.startGame(GameId.farm, [anna, ben]) };
 }
 
-it('renames live, spectating and disconnected players', () => {
-  const { anna, ben, room } = startMatch();
+it('renames live, spectating and disconnected players', async () => {
+  const { anna, ben, room } = await startMatch();
   const eve = server.connect('Eve');
-  eve.request(EVENTS.ROOM_SPECTATE, { roomId: room.id });
+  await eve.request(EVENTS.ROOM_SPECTATE, { roomId: room.id });
   ben.disconnect();
 
   renamePlayer(server.io, anna.userId, 'Ann');

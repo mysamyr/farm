@@ -1,15 +1,9 @@
 import { CHAT_HISTORY_LIMIT, GameId } from '@game/shared/constants';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { LOCAL_STORAGE_KEY, Theme } from '../constants/index.js';
 import { FARM, resetApp } from '../test/harness.js';
 
-import {
-  useChatStore,
-  useConnectionStore,
-  useGamesStore,
-  useThemeStore,
-} from './index.js';
+import { useChatStore, useConnectionStore, useGamesStore } from './index.js';
 
 beforeEach(resetApp);
 
@@ -76,11 +70,4 @@ it('finds games and the default one', () => {
 it('counts at least the current player as online', () => {
   useConnectionStore.getState().setOnline(0);
   expect(useConnectionStore.getState().online).toBe(1);
-});
-
-it('remembers the theme', () => {
-  useThemeStore.getState().setTheme(Theme.DARK);
-
-  expect(useThemeStore.getState().theme).toBe(Theme.DARK);
-  expect(localStorage.getItem(LOCAL_STORAGE_KEY.THEME)).toBe('dark');
 });

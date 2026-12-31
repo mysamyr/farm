@@ -19,6 +19,7 @@ type ClientErrorKeys = {
   apiErrorOnCreatingRoom: string;
   usernameSaveFailed: string;
   signOutFailed: string;
+  savePreferencesFailed: string;
 };
 
 type ErrorMessages = ClientErrorKeys & Record<ERROR, string>;
@@ -36,6 +37,11 @@ export type Translation = {
     registrationRequired: string;
     singlePlayerSection: string;
     multiplayerSection: string;
+    favoritesSection: string;
+    addFavorite: (gameName: string) => string;
+    removeFavorite: (gameName: string) => string;
+    favoritesLoadFailed: string;
+    favoritesSaveFailed: string;
     showMore: (count: number) => string;
     showLess: string;
   };
@@ -80,6 +86,9 @@ export type Translation = {
     selectGame: string;
     recentMatches: string;
     noMatches: string;
+    pages: string;
+    previousPage: string;
+    nextPage: string;
     win: string;
     loss: string;
     autoWin: string;
@@ -101,6 +110,7 @@ export type Translation = {
     noActiveRooms: string;
     createRoom: string;
     roomRules: string;
+    roomName: string;
     players: string;
   };
   protectedRoom: {

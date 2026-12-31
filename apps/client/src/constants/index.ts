@@ -7,9 +7,10 @@ import type { GameMetadata } from '@game/shared/types';
 import { isSinglePlayerGame } from '@game/shared/utils';
 import { DEFAULT_PAGES } from '@mysamyr/react';
 
+export const APP_TITLE = 'Game Hub';
+
 export const LOCAL_STORAGE_KEY = {
-  THEME: 'farm:theme',
-  STATISTICS: 'farm:statistics',
+  GUEST_PREFERENCES: 'farm:preferences',
   LEGACY_USERNAME: 'farm:username',
   LEGACY_USER_ID: 'farm:userId',
 } as const;
@@ -65,4 +66,4 @@ export function isGameBoardPathnameForGame(
   return isGamePlayPathnameForGame(pathname, gameId);
 }
 
-export * from './theme.js';
+export { Theme } from '@game/shared/constants';

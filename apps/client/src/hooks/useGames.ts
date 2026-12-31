@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 
-import type { GameMetadata } from '@game/shared/types';
-
+import { fetchGames } from '../api/games.js';
 import { useGamesStore } from '../store/index.js';
 
 /**
@@ -19,27 +18,12 @@ export function useGamesLoader(): void {
 
     const controller = new AbortController();
 
-    async function fetchGames(): Promise<void> {
-      try {
-        const response = await fetch('/api/games', {
-          signal: controller.signal,
-        });
-
-        if (!response.ok) {
-          throw new Error(`Failed to fetch games: ${response.status}`);
-        }
-
-        const data = (await response.json()) as GameMetadata[];
-        setGames(data);
-      } catch (err) {
-        if (err instanceof Error && err.name === 'AbortError') {
-          return;
-        }
-        setError(err instanceof Error ? err.message : 'Failed to load games');
+    fetchGames(controller.signal).then(setGames, (err: unknown) => {
+      if (err instanceof Error && err.name === 'AbortError') {
+        return;
       }
-    }
-
-    void fetchGames();
+      setError(err instanceof Error ? err.message : 'Failed to load games');
+    });
 
     return () => {
       controller.abort();

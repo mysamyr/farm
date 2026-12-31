@@ -14,7 +14,9 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import {
   useChatStore,
   useConnectionStore,
+  useFavoritesStore,
   useGamesStore,
+  useProfileStore,
   useThemeStore,
 } from '../store/index.js';
 
@@ -43,6 +45,8 @@ export function resetApp(): void {
   useChatStore.setState(useChatStore.getInitialState(), true);
   useConnectionStore.setState(useConnectionStore.getInitialState(), true);
   useThemeStore.setState(useThemeStore.getInitialState(), true);
+  useFavoritesStore.setState(useFavoritesStore.getInitialState(), true);
+  useProfileStore.setState(useProfileStore.getInitialState(), true);
   useGamesStore.setState({
     games: [FARM, ARENA, SHIKAKU],
     loading: false,
@@ -53,9 +57,9 @@ export function resetApp(): void {
   session.signOut.mockReset().mockResolvedValue();
 }
 
-export function signIn(username: string | null = 'Anna'): void {
-  session.user = { id: 'user' };
-  useIdentityStore.setState({ identity: { id: 'user', username } });
+export function signIn(username: string | null = 'Anna', id = 'user'): void {
+  session.user = { id };
+  useIdentityStore.setState({ identity: { id, username } });
 }
 
 export function signOut(): void {
