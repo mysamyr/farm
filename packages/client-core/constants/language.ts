@@ -48,7 +48,9 @@ export const LANGUAGES_CONFIG: Language[] = [
 const translations: Record<LanguageCode, Translation> = {
   [LanguageCode.EN]: {
     errors: {
-      [ERROR.NO_USERNAME]: 'Please enter your name before creating a room.',
+      [ERROR.NOT_AUTHENTICATED]: 'Please sign in to continue.',
+      [ERROR.NO_USERNAME]: 'Please set your name first.',
+      [ERROR.USERNAME_TAKEN]: 'This name is already taken.',
       [ERROR.NAME_TAKEN]: 'This name is already taken.',
       [ERROR.INVALID_PLAYER_NAME_LENGTH]: 'Invalid name length.',
       [ERROR.PLAYER_NOT_FOUND]: 'Player not found.',
@@ -90,15 +92,20 @@ const translations: Record<LanguageCode, Translation> = {
       cannotJoin: 'Cannot join.',
       cannotJoinKicked: 'You have been kicked from this room.',
       apiErrorOnCreatingRoom: 'Error creating room: ',
+      usernameSaveFailed: 'Could not save your name. Please try again.',
+      signOutFailed: 'Could not sign out. Please try again.',
     },
     catalog: {
-      singlePlayer: 'Single player',
-      title: 'Choose a game',
+      registrationRequired: 'You need to be registered to play this game.',
       roomsCount: (count: number): string =>
         count === 1 ? '1 room' : `${count} rooms`,
       playersRange: (min: number, max: number): string =>
         min === max ? `${min} players` : `${min}–${max} players`,
       empty: 'No games available right now.',
+      singlePlayerSection: 'Single player',
+      multiplayerSection: 'Multiplayer',
+      showMore: (count: number): string => `Show ${count} more`,
+      showLess: 'Show less',
     },
     singlePlayer: {
       leaveRoom:
@@ -115,7 +122,7 @@ const translations: Record<LanguageCode, Translation> = {
       sections: [
         {
           heading: 'Your name',
-          body: 'Pick a display name that others can recognize. Keep it respectful. You can change it anytime from the header.',
+          body: 'Multiplayer games require an account with a unique name. Keep it respectful. You can change it anytime from the menu.',
         },
         {
           heading: 'How to play',
@@ -134,12 +141,16 @@ const translations: Record<LanguageCode, Translation> = {
     changeName: {
       title: 'Your name',
       description:
-        'Please enter a display name. It is required to create rooms and play games with others.',
+        'Please enter a display name. It is required to create rooms and play games with others. You can change it anytime in Profile.',
       placeholder: 'Enter your name',
       save: 'Save',
+      saved: 'Your name has been saved.',
     },
     header: {
-      setName: 'Set name',
+      signIn: 'Sign in',
+      signUp: 'Sign up',
+      profile: 'Profile',
+      signOut: 'Sign out',
       leaveRoomConfirmation: 'Are you sure you want to leave the room?',
       changeLanguage: 'Change language',
       toggleTheme: 'Toggle theme',
@@ -273,7 +284,9 @@ const translations: Record<LanguageCode, Translation> = {
   },
   [LanguageCode.UA]: {
     errors: {
-      [ERROR.NO_USERNAME]: 'Введіть ваше імʼя перед створенням кімнати.',
+      [ERROR.NOT_AUTHENTICATED]: 'Увійдіть, щоб продовжити.',
+      [ERROR.NO_USERNAME]: 'Спочатку вкажіть ваше імʼя.',
+      [ERROR.USERNAME_TAKEN]: 'Це імʼя вже зайняте.',
       [ERROR.NAME_TAKEN]: "Це ім'я вже зайняте.",
       [ERROR.INVALID_PLAYER_NAME_LENGTH]: 'Невірна довжина імені.',
       [ERROR.PLAYER_NOT_FOUND]: 'Гравця не знайдено.',
@@ -315,10 +328,15 @@ const translations: Record<LanguageCode, Translation> = {
       cannotJoin: 'Неможливо приєднатися.',
       cannotJoinKicked: 'Вас вигнали з цієї кімнати.',
       apiErrorOnCreatingRoom: 'Помилка при створенні кімнати: ',
+      usernameSaveFailed: 'Не вдалося зберегти імʼя. Спробуйте ще раз.',
+      signOutFailed: 'Не вдалося вийти. Спробуйте ще раз.',
     },
     catalog: {
-      singlePlayer: 'Одиночна гра',
-      title: 'Оберіть гру',
+      singlePlayerSection: 'Одиночні ігри',
+      multiplayerSection: 'Багатокористувацькі ігри',
+      showMore: (count: number): string => `Показати ще ${count}`,
+      showLess: 'Згорнути',
+      registrationRequired: 'Щоб грати в цю гру, потрібно зареєструватися.',
       roomsCount: (count: number): string => {
         const n = count % 10;
         const n100 = count % 100;
@@ -329,7 +347,7 @@ const translations: Record<LanguageCode, Translation> = {
         return `${count} кімнат`;
       },
       playersRange: (min: number, max: number): string =>
-        min === max ? `${min} гравці` : `${min}–${max} гравців`,
+        min === max ? `👥 ${min}` : `👥 ${min}–${max}`,
       empty: 'Наразі немає доступних ігор.',
     },
     singlePlayer: {
@@ -347,7 +365,7 @@ const translations: Record<LanguageCode, Translation> = {
       sections: [
         {
           heading: 'Ваше імʼя',
-          body: 'Оберіть імʼя, за яким вас можна впізнати. Будьте ввічливі. Змінити його можна будь-коли в шапці сайту.',
+          body: 'Для багатокористувацьких ігор потрібен акаунт з унікальним імʼям. Будьте ввічливі. Змінити його можна будь-коли в меню.',
         },
         {
           heading: 'Як грати',
@@ -366,12 +384,16 @@ const translations: Record<LanguageCode, Translation> = {
     changeName: {
       title: 'Ваше імʼя',
       description:
-        'Будь ласка, введіть відображуване імʼя. Воно потрібне, щоб створювати кімнати та грати з іншими.',
+        'Будь ласка, введіть відображуване імʼя. Воно потрібне, щоб створювати кімнати та грати з іншими. Змінити його можна будь-коли в профілі.',
       placeholder: 'Введіть ваше імʼя',
       save: 'Зберегти',
+      saved: 'Ваше імʼя збережено.',
     },
     header: {
-      setName: 'Вказати імʼя',
+      signIn: 'Увійти',
+      signUp: 'Зареєструватися',
+      profile: 'Профіль',
+      signOut: 'Вийти',
       leaveRoomConfirmation: 'Ви впевнені, що хочете залишити кімнату?',
       changeLanguage: 'Змінити мову',
       toggleTheme: 'Змінити тему',

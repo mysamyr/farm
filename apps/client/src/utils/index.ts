@@ -5,6 +5,7 @@ export function getOwnerName(room: BaseRoom): string {
   return owner ? owner.name : 'Unknown';
 }
 
+export * from './profile.js';
 export * from './theme.js';
 export * from './roomName/index.js';
 export * from './statistics.js';

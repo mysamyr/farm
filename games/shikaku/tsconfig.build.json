@@ -7,5 +7,5 @@
     "declarationMap": true
   },
   "include": ["shared/**/*.ts"],
-  "exclude": ["dist"]
+  "exclude": ["dist", "**/*.test.ts"]
 }

@@ -1,5 +1,7 @@
 import { type ReactElement, type ReactNode, useEffect } from 'react';
 
+import { matchPath } from 'react-router-dom';
+
 import { normalizeGamePlayRoute } from './play.js';
 import { useGamePlayRouter } from './useGamePlayRouter.js';
 
@@ -13,7 +15,11 @@ export function GamePlayRouter({
   routes,
 }: GamePlayRouterProps): ReactElement | null {
   const canonicalRoute = normalizeGamePlayRoute(activeRoute);
-  const screen = routes[canonicalRoute];
+  const screen = Object.hasOwn(routes, canonicalRoute)
+    ? routes[canonicalRoute]
+    : Object.entries(routes).find(([path]) =>
+        matchPath({ path, caseSensitive: true }, `/${canonicalRoute}`)
+      )?.[1];
   const { route, replace } = useGamePlayRouter();
 
   if (screen === undefined) {

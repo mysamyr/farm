@@ -54,10 +54,6 @@ export type GameActionPayload<
   action: TAction;
 };
 
-export type PlayerRenamePayload = {
-  name: string;
-};
-
 export type ChatSendPayload = RoomIdPayload & {
   text: string;
 };
@@ -105,10 +101,6 @@ export type CoreClientToServerEvents = {
   ) => void;
   [EVENTS.ROOM_CLOSE]: (
     payload: RoomIdPayload,
-    ack?: (response: SocketAck) => void
-  ) => void;
-  [EVENTS.PLAYER_RENAME]: (
-    payload: PlayerRenamePayload,
     ack?: (response: SocketAck) => void
   ) => void;
   [EVENTS.GAME_START]: (

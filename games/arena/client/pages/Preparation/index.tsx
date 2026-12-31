@@ -28,7 +28,7 @@ import { getSkillIcon, getSkillName } from '../../constants/index.js';
 import { useArenaTranslation } from '../../hooks/useArenaTranslation.js';
 import { getCurrentPlayer, getPreviewPlayer } from '../../utils/index.js';
 
-import styles from './Preparation.module.css';
+import styles from './index.module.css';
 
 type PreparationProps = {
   room: Room;

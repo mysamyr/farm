@@ -59,7 +59,7 @@ export default function StatisticsModal(): ReactElement {
           >
             {statisticsGames.map(game => (
               <option key={game.id} value={game.id}>
-                {game.emoji} {game.name}
+                {game.name}
               </option>
             ))}
           </select>

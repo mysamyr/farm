@@ -26,7 +26,6 @@ export type RuleConfig = BooleanRuleConfig | NumberRuleConfig;
 interface BaseGameConfig {
   id: GameId;
   color: GameColor;
-  emoji: string;
   bannerUrl: string;
   title: (language: LanguageCode) => string;
   shortDescription: (language: LanguageCode) => string;

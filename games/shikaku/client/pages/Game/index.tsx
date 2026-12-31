@@ -1,8 +1,9 @@
-import appStyle from '../../App.module.css';
-import { PageHeader, IconButton } from '../../components/Icon.js';
-import style from '../../features/board/board.module.css';
-import { GameBoard } from '../../features/board/components/GameBoard.js';
-import { useShikakuTranslation } from '../../i18n/index.js';
+import { GameBoard } from '../../components/GameBoard.js';
+import { IconButton } from '../../components/Icon.js';
+import { PageHeader } from '../../components/PageHeader.js';
+import { useShikakuTranslation } from '../../hooks/useShikakuTranslation.js';
+import style from '../../styles/board.module.css';
+import appStyle from '../../styles/Shikaku.module.css';
 import type { GameState, Level, Rectangle } from '../../types/index.js';
 
 interface GamePageProps {
@@ -13,6 +14,9 @@ interface GamePageProps {
   onCommit: (rectangle: Rectangle) => void;
   onBack: () => void;
   onReset: () => void;
+  onPrevious?: () => void;
+  onNext?: () => void;
+  nextDisabled?: boolean;
 }
 
 export function GamePage({
@@ -23,6 +27,9 @@ export function GamePage({
   onCommit,
   onBack,
   onReset,
+  onPrevious,
+  onNext,
+  nextDisabled = false,
 }: GamePageProps) {
   const t = useShikakuTranslation();
   return (
@@ -44,7 +51,22 @@ export function GamePage({
         />
       </div>
       <div className={appStyle.controls}>
+        {onPrevious && (
+          <IconButton
+            icon="arrowLeft"
+            label={t.previous}
+            onClick={onPrevious}
+          />
+        )}
         <IconButton icon="reset" label={t.resetBoard} onClick={onReset} />
+        {onNext && (
+          <IconButton
+            icon="arrowRight"
+            label={t.next}
+            onClick={onNext}
+            disabled={nextDisabled}
+          />
+        )}
       </div>
     </section>
   );

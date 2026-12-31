@@ -154,6 +154,40 @@
   --accent-soft: var(--pc-teal-900);
 }
 
+/* ─── Auth UI (@mysamyr/ui) ──────────────────────────────────────────────── */
+
+:root {
+  --kc-font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --kc-border-radius: var(--radius-lg);
+  --kc-color-primary: var(--accent);
+  --kc-color-primary-hover: color-mix(in srgb, var(--accent) 85%, black);
+}
+
+:root[data-theme='dark'] {
+  --kc-color-primary-light: var(--pc-gray-900);
+  --kc-color-danger: var(--status-error);
+  --kc-color-danger-hover: #ff7a7a;
+  --kc-color-danger-light: var(--status-error-soft);
+  --kc-color-success: #4ade80;
+  --kc-color-success-light: var(--status-info-soft);
+  --kc-color-gray-50: var(--pc-gray-850);
+  --kc-color-gray-100: var(--pc-gray-900);
+  --kc-color-gray-200: #4b5254;
+  --kc-color-gray-300: var(--pc-gray-500);
+  --kc-color-gray-400: #98a4a9;
+  --kc-color-gray-500: var(--pc-gray-300);
+  --kc-color-gray-600: #c5ced2;
+  --kc-color-gray-700: #d2dadd;
+  --kc-color-gray-800: var(--pc-gray-100);
+  --kc-color-gray-900: var(--pc-gray-50);
+  --kc-color-amber-600: #fbbf24;
+}
+
+/* Only surfaces are themed: white text on buttons must stay white. */
+:root[data-theme='dark'] .kc\:bg-white {
+  background-color: var(--bg-card);
+}
+
 * {
   margin: 0;
   padding: 0;

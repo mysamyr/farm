@@ -1,5 +1,6 @@
 import { memo, useMemo, useState, type ReactElement } from 'react';
 
+import { Modal, ModalHeader } from '@game/client-core/components';
 import { classNames } from '@game/client-core/utils';
 
 import {
@@ -26,6 +27,7 @@ function BattleLog({ steps }: BattleLogProps): ReactElement {
       typeof window !== 'undefined' &&
       window.matchMedia('(min-width: 1024px)').matches
   );
+  const [selectedStep, setSelectedStep] = useState<LogStep | null>(null);
 
   const entries = useMemo(() => {
     const formatDuration = (duration: number | undefined): string =>
@@ -120,7 +122,12 @@ function BattleLog({ steps }: BattleLogProps): ReactElement {
             <p className={styles.empty}>{battleLog.noActionsYet}</p>
           ) : (
             entries.map(({ step, effects }) => (
-              <div key={step.step} className={styles.stepSection}>
+              <button
+                key={step.step}
+                className={styles.stepSection}
+                onClick={() => setSelectedStep(step)}
+                disabled={!step.hpBefore || !step.hpAfter}
+              >
                 <p className={styles.stepHeader}>
                   {battleLog.turnLabel} {step.step} &mdash; {step.playerName}{' '}
                   {battleLog.used} {getSkillName(step.skillId, skillNames)}
@@ -133,11 +140,64 @@ function BattleLog({ steps }: BattleLogProps): ReactElement {
                     {text}
                   </p>
                 ))}
-              </div>
+              </button>
             ))
           )}
         </div>
       )}
+      <Modal
+        open={selectedStep !== null}
+        onClose={() => setSelectedStep(null)}
+        placement="bottom"
+        layer="panel"
+      >
+        {selectedStep?.hpBefore && selectedStep.hpAfter && (
+          <div className={styles.details}>
+            <ModalHeader
+              title={battleLog.hpDetails}
+              onClose={() => setSelectedStep(null)}
+            />
+            <div className={styles.hpList}>
+              <div className={classNames(styles.hpRow, styles.hpLabels)}>
+                <span />
+                <span className={styles.hpValues}>
+                  {battleLog.before}
+                  <span aria-hidden="true">→</span>
+                  {battleLog.after}
+                </span>
+                <span />
+              </div>
+              {selectedStep.hpBefore.map(before => {
+                const after = selectedStep.hpAfter?.find(
+                  player => player.playerId === before.playerId
+                );
+                if (!after) return null;
+                const delta = after.hp - before.hp;
+                return (
+                  <div key={before.playerId} className={styles.hpRow}>
+                    <strong>{before.playerName}</strong>
+                    <span className={styles.hpValues}>
+                      {before.hp}
+                      <span aria-hidden="true">→</span>
+                      {after.hp}
+                    </span>
+                    <span
+                      className={classNames(
+                        styles.delta,
+                        delta > 0 && styles.positive,
+                        delta < 0 && styles.negative
+                      )}
+                    >
+                      {delta > 0 ? '+' : ''}
+                      {delta}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

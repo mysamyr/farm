@@ -6,15 +6,17 @@ import type {
 } from '@game/shared/types';
 import { io, Socket } from 'socket.io-client';
 
-import { getUserId, readStoredUsername } from '../utils/index.js';
+import { useIdentityStore } from '../store/index.js';
 
 // Base socket with core events only.
 // Game-specific events are handled via type assertions in game packages.
+// The server identifies the player by the session cookie, so the socket stays
+// closed until the shell has a signed-in identity.
 type ClientToServerEvents = CoreClientToServerEvents;
 type ServerToClientEvents = CoreServerToClientEvents;
 
 const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io({
-  auth: { userId: getUserId(), userName: readStoredUsername() },
+  autoConnect: false,
 });
 
 export function getSocketId(): string | null {
@@ -53,12 +55,31 @@ export async function leaveRoomAcknowledged(
   return response;
 }
 
-export function reconnectSocket(): void {
+export function connectSocket(): void {
+  if (!useIdentityStore.getState().identity) return;
   try {
     socket.connect();
   } catch (error) {
-    console.warn('Socket reconnect failed', error);
+    console.warn('Socket connect failed', error);
   }
+}
+
+export function disconnectSocket(): void {
+  socket.disconnect();
+}
+
+/**
+ * Subscribe to connections refused by the server. Unlike network failures,
+ * these are not retried by Socket.IO.
+ */
+export function subscribeRejected(handler: () => void): () => void {
+  const handleError = (): void => {
+    if (!socket.active) handler();
+  };
+  socket.on('connect_error', handleError);
+  return () => {
+    socket.off('connect_error', handleError);
+  };
 }
 
 /**

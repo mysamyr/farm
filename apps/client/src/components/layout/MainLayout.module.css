@@ -1,5 +1,6 @@
 .shell {
   max-width: 1200px;
+  min-height: calc(100dvh - 20px);
   margin: 0 auto 20px;
   display: flex;
   flex-direction: column;
@@ -7,6 +8,13 @@
 }
 
 .main {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.main > * {
   min-width: 0;
 }
 

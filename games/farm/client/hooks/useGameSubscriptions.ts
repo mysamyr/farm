@@ -1,7 +1,11 @@
 import { useEffect, useRef } from 'react';
 
-import { LOCAL_STORAGE_KEY } from '@game/client-core/constants';
-import { useLanguage, useRoom, useSnackbar } from '@game/client-core/hooks';
+import {
+  useIdentity,
+  useLanguage,
+  useRoom,
+  useSnackbar,
+} from '@game/client-core/hooks';
 import { subscribe, unsubscribe } from '@game/client-core/socket';
 
 import { EVENTS, GameId, NOTIFICATION_TYPES } from '@game/shared/constants';
@@ -22,11 +26,14 @@ export function useGameSubscriptions({
   const { currentRoom, setCurrentRoom } = useRoom();
   const { showSnackbar } = useSnackbar();
   const { translation } = useLanguage();
+  const { identity } = useIdentity();
+  const identityRef = useRef(identity);
   const currentRoomRef = useRef(currentRoom);
   const onCurrentUserWonRef = useRef(onCurrentUserWon);
   const showSnackbarRef = useRef(showSnackbar);
   const translationRef = useRef(translation);
 
+  identityRef.current = identity;
   currentRoomRef.current = currentRoom;
   onCurrentUserWonRef.current = onCurrentUserWon;
   showSnackbarRef.current = showSnackbar;
@@ -43,8 +50,7 @@ export function useGameSubscriptions({
       }
 
       if (type === NOTIFICATION_TYPES.GAME_FINISHED) {
-        const name = window.localStorage.getItem(LOCAL_STORAGE_KEY.USERNAME);
-        const isCurrentUser = name === data;
+        const isCurrentUser = identityRef.current?.username === data;
 
         if (isCurrentUser) {
           onCurrentUserWonRef.current();

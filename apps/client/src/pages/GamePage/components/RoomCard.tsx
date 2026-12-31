@@ -3,13 +3,14 @@ import { ReactElement } from 'react';
 import { Button, LockIcon } from '@game/client-core/components';
 import { ButtonVariant } from '@game/client-core/constants';
 import {
+  useIdentity,
   useLanguage,
   useModal,
   useRoom,
   useSnackbar,
 } from '@game/client-core/hooks';
 import { emitEvent } from '@game/client-core/socket';
-import { getUserId, resolveErrorMessage } from '@game/client-core/utils';
+import { resolveErrorMessage } from '@game/client-core/utils';
 import { EVENTS, ROOM_STATES } from '@game/shared/constants';
 import type { BaseRoom, SpectateRoomAck } from '@game/shared/types';
 import { isMultiplayerGame } from '@game/shared/utils';
@@ -33,6 +34,7 @@ export default function RoomCard({ room }: RoomCardProps): ReactElement {
   const { showSnackbar } = useSnackbar();
   const { showModal } = useModal();
   const { getGame } = useGames();
+  const { identity } = useIdentity();
   const { isValid: hasUsername } = useUsername();
   const { config: gameConfig } = useGameConfig(room.game);
 
@@ -47,7 +49,8 @@ export default function RoomCard({ room }: RoomCardProps): ReactElement {
   const isFull = room.players.length >= maxPlayers;
   const isRunning = room.state === ROOM_STATES.RUNNING;
   const isAlreadyInRoom = !!currentRoom;
-  const isKicked = (room.blacklist ?? []).includes(getUserId());
+  const isKicked =
+    identity !== null && (room.blacklist ?? []).includes(identity.id);
   const canJoin =
     hasUsername && !isAlreadyInRoom && !isKicked && !isRunning && !isFull;
   const canWatch = hasUsername && !isAlreadyInRoom && !isKicked && isRunning;

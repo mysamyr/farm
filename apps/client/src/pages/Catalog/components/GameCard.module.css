@@ -23,6 +23,50 @@
   border-color: var(--accent);
 }
 
+.lockedWrap {
+  display: grid;
+}
+
+.locked {
+  position: relative;
+  cursor: not-allowed;
+}
+
+.locked:hover,
+.locked:focus-visible {
+  transform: none;
+}
+
+.locked:hover {
+  border-color: transparent;
+}
+
+.locked:focus-visible {
+  border-color: var(--accent);
+}
+
+.locked .bannerWrap,
+.locked .body {
+  opacity: 0.55;
+}
+
+.lock {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  padding: 8px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  color: var(--text-main);
+  box-shadow: var(--shadow-elevation);
+}
+
+.tooltip {
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
 .bannerWrap {
   height: 140px;
   overflow: hidden;
@@ -37,11 +81,24 @@
 }
 
 .bannerFallback {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   height: 100%;
-  font-size: 3rem;
+  background: var(--game-fallback-bg, var(--accent-soft));
+}
+
+.bannerFallback[data-game-color='purple'] {
+  --game-fallback-bg: var(--pc-purple-500);
+}
+
+.bannerFallback[data-game-color='orange'] {
+  --game-fallback-bg: var(--pc-orange-500);
+}
+
+.bannerFallback[data-game-color='blue'] {
+  --game-fallback-bg: var(--pc-blue-500);
+}
+
+.bannerFallback[data-game-color='teal'] {
+  --game-fallback-bg: var(--pc-teal-500);
 }
 
 .body {

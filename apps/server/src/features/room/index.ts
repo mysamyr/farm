@@ -181,6 +181,10 @@ const joinRoomHandler =
       ack?.({ ok: false, error: ERROR.GAME_IN_PROGRESS });
       return;
     }
+    if (!socket.data.player.name) {
+      ack?.({ ok: false, error: ERROR.NO_USERNAME });
+      return;
+    }
     if (getActiveRoom(socket.id)) {
       ack?.({ ok: false, error: ERROR.ALREADY_IN_ROOM });
       return;

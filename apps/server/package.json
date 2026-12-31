@@ -5,19 +5,32 @@
   "type": "module",
   "main": "src/index.ts",
   "scripts": {
+    "generate": "prisma generate",
+    "migrate:dev": "prisma migrate dev",
+    "migrate:deploy": "prisma migrate deploy",
+    "predev": "npm run generate",
     "dev": "tsx watch --conditions development src/index.ts",
-    "build": "tsc",
+    "prebuild": "npm run generate",
+    "build": "tsc -p tsconfig.build.json",
     "lint": "eslint .",
+    "pretypecheck": "npm run generate",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@game/shared": "*",
+    "@mysamyr/core": "0.1.0-beta.3",
+    "@mysamyr/db-prisma": "0.1.0-beta.3",
+    "@mysamyr/email-nodemailer": "0.1.0-beta.3",
+    "@mysamyr/express": "0.1.0-beta.3",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "express": "^5.3.0",
     "socket.io": "^4.8.4"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
+    "prisma": "^7.10.1",
     "tsx": "^4.23.15"
   }
 }

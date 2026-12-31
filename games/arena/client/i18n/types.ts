@@ -103,6 +103,9 @@ export interface ArenaBattleLogTranslation {
   messages: Record<LogEffectKind, string>;
   crit: string;
   durationTurns: string;
+  hpDetails: string;
+  before: string;
+  after: string;
 }
 
 export type ArenaRuleLabelsTranslation = Record<GAME_RULES, string>;

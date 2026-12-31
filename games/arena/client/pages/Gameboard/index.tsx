@@ -11,7 +11,7 @@ import { isAllPlayersReady } from '../../utils/index.js';
 import Fight from '../Fight/index.js';
 import Preparation from '../Preparation/index.js';
 
-import styles from './Gameboard.module.css';
+import styles from './index.module.css';
 
 function GameboardContent(): ReactElement {
   const { currentRoom: rawCurrentRoom } = useRoom();

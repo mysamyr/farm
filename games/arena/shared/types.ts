@@ -284,6 +284,8 @@ export interface LogStep {
   playerName: string;
   skillId: SkillId;
   effects: LogEffect[];
+  hpBefore?: Array<{ playerId: string; playerName: string; hp: number }>;
+  hpAfter?: Array<{ playerId: string; playerName: string; hp: number }>;
   /** The player targeted by this skill. Omitted for self-only skills. */
   targetId?: string;
   /** Display name of the targeted player, kept for rendering past log entries. */

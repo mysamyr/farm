@@ -5,6 +5,5 @@ export const GAME_METADATA = {
   mode: 'single-player',
   id: GameId.shikaku,
   name: 'Shikaku',
-  emoji: '▦',
   color: GameColor.teal,
 } satisfies SinglePlayerGameMetadata;

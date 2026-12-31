@@ -15,7 +15,6 @@ export const farmConfig: GameConfig = {
   maxPlayers: DEFAULT_CONFIG.maxPlayers,
   minPlayers: DEFAULT_CONFIG.minPlayers,
   color: GameColor.orange,
-  emoji: '🐄',
   bannerUrl: '/assets/banners/farm.jpeg',
   title: lang => getFarmTranslations(lang).game.name,
   shortDescription: lang => getFarmTranslations(lang).game.shortDescription,

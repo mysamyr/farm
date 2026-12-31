@@ -13,7 +13,6 @@ import {
 
 import { getIpAddress } from './connection.helper.js';
 import {
-  assignPlayer,
   broadcastOnlineCount,
   getPendingDisconnect,
   gracefulDisconnect,
@@ -68,20 +67,7 @@ const reconnectHandler = (
 
 export function registerConnection(io: AppServer, socket: AppSocket): void {
   const ip = getIpAddress(socket);
-  const { userId, userName } = socket.handshake.auth as {
-    userId?: string;
-    userName?: string;
-  };
-
-  if (!userId) {
-    log(LogLevel.WARN, 'socket:rejected', {
-      socketId: socket.id,
-      ip,
-      reason: 'missing_userId',
-    });
-    socket.disconnect(true);
-    return;
-  }
+  const { userId } = socket.data;
 
   log(LogLevel.INFO, 'socket:connected', { socketId: socket.id, userId, ip });
 
@@ -91,8 +77,6 @@ export function registerConnection(io: AppServer, socket: AppSocket): void {
     return;
   }
 
-  socket.data.userId = userId;
-  assignPlayer(socket, userName);
   broadcastOnlineCount(io);
   updateRoomsList(io);
 

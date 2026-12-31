@@ -17,7 +17,7 @@ import EmoteFloatingContainer from './components/EmoteFloatingContainer.js';
 import ExchangeSection from './components/ExchangeSection.js';
 import PlayersSection from './components/PlayersSection.js';
 
-import styles from './Gameboard.module.css';
+import styles from './index.module.css';
 
 function FarmGameboard(): ReactElement {
   const { currentRoom: rawCurrentRoom } = useRoom();

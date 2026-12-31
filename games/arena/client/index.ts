@@ -20,7 +20,6 @@ export const arenaConfig: GameConfig = {
   maxPlayers: DEFAULT_CONFIG.maxPlayers,
   minPlayers: DEFAULT_CONFIG.minPlayers,
   color: GameColor.blue,
-  emoji: '⚔️',
   bannerUrl: '/assets/banners/arena.jpeg',
   title: lang => getArenaTranslations(lang).game.name,
   shortDescription: lang => getArenaTranslations(lang).game.shortDescription,

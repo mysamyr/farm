@@ -1,37 +1,38 @@
 import { type ReactElement } from 'react';
 
+import { LockIcon, Tooltip } from '@game/client-core/components';
 import { useLanguage } from '@game/client-core/hooks';
+import { classNames } from '@game/client-core/utils';
 import type { GameMetadata } from '@game/shared/types';
-import { isSinglePlayerGame } from '@game/shared/utils';
+import { isMultiplayerGame } from '@game/shared/utils';
 import { useNavigate } from 'react-router-dom';
 
 import { getGameEntryPath } from '../../../constants/index.js';
-import { useGameConfig } from '../../../hooks/index.js';
+import { useGameAccess, useGameConfig } from '../../../hooks/index.js';
 
 import styles from './GameCard.module.css';
 
 type GameCardProps = {
   game: GameMetadata;
-  roomsCount: number;
 };
 
-export default function GameCard({
-  game,
-  roomsCount,
-}: GameCardProps): ReactElement {
+export default function GameCard({ game }: GameCardProps): ReactElement {
   const navigate = useNavigate();
   const { language, translation } = useLanguage();
+  const isLocked = useGameAccess(game) === 'locked';
   const { config } = useGameConfig(game.id);
 
   const title = config ? config.title(language) : game.name;
   const description = config?.shortDescription(language) ?? '';
   const bannerUrl = config?.bannerUrl;
 
-  return (
+  const card = (
     <button
       type="button"
-      className={styles.card}
+      className={classNames(styles.card, isLocked && styles.locked)}
+      aria-disabled={isLocked || undefined}
       onClick={() => {
+        if (isLocked) return;
         void navigate(getGameEntryPath(game));
       }}
     >
@@ -39,22 +40,29 @@ export default function GameCard({
         {bannerUrl ? (
           <img className={styles.banner} src={bannerUrl} alt="" />
         ) : (
-          <div className={styles.bannerFallback}>
-            <span>{game.emoji}</span>
-          </div>
+          <div
+            className={styles.bannerFallback}
+            data-game-color={game.color}
+            aria-hidden="true"
+          />
         )}
       </div>
+      {isLocked ? (
+        <span
+          className={styles.lock}
+          role="img"
+          aria-label={translation.catalog.registrationRequired}
+        >
+          <LockIcon />
+        </span>
+      ) : null}
       <div className={styles.body}>
-        <h2 className={styles.title}>
-          {game.emoji} {title}
-        </h2>
+        <h3 className={styles.title}>{title}</h3>
         {description ? (
           <p className={styles.description}>{description}</p>
         ) : null}
         <div className={styles.meta}>
-          {isSinglePlayerGame(game) ? (
-            <span>{translation.catalog.singlePlayer}</span>
-          ) : (
+          {isMultiplayerGame(game) && (
             <>
               <span>
                 {translation.catalog.playersRange(
@@ -62,11 +70,24 @@ export default function GameCard({
                   game.maxPlayers
                 )}
               </span>
-              <span>{translation.catalog.roomsCount(roomsCount)}</span>
             </>
           )}
         </div>
       </div>
     </button>
+  );
+
+  if (!isLocked) return card;
+
+  return (
+    <Tooltip
+      as="div"
+      trigger="hover-click"
+      content={translation.catalog.registrationRequired}
+      className={styles.lockedWrap}
+      tooltipClassName={styles.tooltip}
+    >
+      {card}
+    </Tooltip>
   );
 }

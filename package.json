@@ -24,16 +24,26 @@
     "build:shared": "npm -w @game/shared run build",
     "build:api": "npm -w @game/server run build",
     "build:client": "npm -w @game/client run build",
-    "typecheck": "npm run typecheck:api && npm run typecheck:client && npm run typecheck:games",
+    "db:migrate": "npm -w @game/server run migrate:dev",
+    "db:deploy": "npm -w @game/server run migrate:deploy",
+    "typecheck": "npm run typecheck:api && npm run typecheck:client && npm run typecheck:games && npm run typecheck:tests",
     "typecheck:api": "npm -w @game/server run typecheck",
     "typecheck:client": "npm -w @game/client run typecheck",
     "typecheck:games": "npm -w @game/game-farm run typecheck && npm -w @game/game-arena run typecheck && npm -w @game/game-shikaku run typecheck",
+    "typecheck:tests": "tsc --noEmit -p test/tsconfig.json",
+    "pretest": "npm -w @game/server run generate",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "npm run pretest && vitest run --coverage",
     "lint": "eslint .",
     "lint:fix": "eslint --fix .",
     "format": "prettier --write .",
     "prepare": "husky"
   },
   "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@vitest/coverage-v8": "^5.1.2",
     "concurrently": "^10.1.0",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.2.0",
@@ -42,11 +52,13 @@
     "globals": "^17.15.0",
     "husky": "^9.1.7",
     "jiti": "^2.7.0",
+    "jsdom": "^31.3.0",
     "lint-staged": "^17.7.0",
     "prettier": "^3.10.2",
     "rimraf": "^6.1.4",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.75.0"
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
   },
   "lint-staged": {
     "*.ts": [

@@ -1,36 +1,30 @@
 import { useCallback } from 'react';
 
-import { LOCAL_STORAGE_KEY } from '@game/client-core/constants';
-import { emitEvent } from '@game/client-core/socket';
-import { EVENTS } from '@game/shared/constants';
-import { useShallow } from 'zustand/react/shallow';
+import { useIdentity } from '@game/client-core/hooks';
 
-import { useUsernameStore } from '../store/index.js';
-import { isValidUsername } from '../utils/index.js';
+import {
+  isValidUsername,
+  saveUsername,
+  type SaveUsernameResult,
+} from '../utils/index.js';
 
 export function useUsername(): {
   username: string;
   isValid: boolean;
-  setUsername: (name: string) => void;
+  setUsername: (name: string) => Promise<SaveUsernameResult>;
 } {
-  const { username, setUsername: setStoredUsername } = useUsernameStore(
-    useShallow(s => ({
-      username: s.username,
-      setUsername: s.setUsername,
-    }))
-  );
+  const { identity, setIdentity } = useIdentity();
+  const username = identity?.username ?? '';
 
   const setUsername = useCallback(
-    (name: string) => {
-      const normalized = name.trim();
-      setStoredUsername(normalized);
-
-      if (isValidUsername(normalized)) {
-        window.localStorage.setItem(LOCAL_STORAGE_KEY.USERNAME, normalized);
-        emitEvent(EVENTS.PLAYER_RENAME, { name: normalized });
+    async (name: string) => {
+      const result = await saveUsername(name.trim());
+      if (result.ok) {
+        setIdentity(result.profile);
       }
+      return result;
     },
-    [setStoredUsername]
+    [setIdentity]
   );
 
   return {

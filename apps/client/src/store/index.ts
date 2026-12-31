@@ -1,4 +1,3 @@
-import { readStoredUsername } from '@game/client-core/utils';
 import { CHAT_HISTORY_LIMIT, type GameId } from '@game/shared/constants';
 import type { ChatMessage, GameMetadata } from '@game/shared/types';
 import { create } from 'zustand';
@@ -36,18 +35,6 @@ export const useConnectionStore = create<ConnectionSlice>(set => ({
   rejoinSettled: false,
   setOnline: online => set({ online: Math.max(online, 1) }),
   setRejoinSettled: settled => set({ rejoinSettled: settled }),
-}));
-
-// ─── Username ────────────────────────────────────────────────────────────────
-
-interface UsernameSlice {
-  username: string;
-  setUsername: (username: string) => void;
-}
-
-export const useUsernameStore = create<UsernameSlice>(set => ({
-  username: readStoredUsername(),
-  setUsername: username => set({ username }),
 }));
 
 // ─── Games ───────────────────────────────────────────────────────────────────

@@ -1,16 +1,29 @@
-import { useEffect } from 'react';
+import { type ReactNode, useCallback, useEffect } from 'react';
 
 import { Button } from '@game/client-core/components';
-import { useModal, useRoom, useSnackbar } from '@game/client-core/hooks';
+import { LanguageCode } from '@game/client-core/constants';
+import {
+  useIdentity,
+  useLanguage,
+  useModal,
+  useRoom,
+  useSnackbar,
+} from '@game/client-core/hooks';
+import { useModalStore } from '@game/client-core/store';
 import { GameColor } from '@game/shared/constants';
 import { isMultiplayerGame, isSinglePlayerGame } from '@game/shared/utils';
+import { AuthProvider } from '@mysamyr/react';
+import { AuthNotifications } from '@mysamyr/ui';
 import {
   BrowserRouter,
   Navigate,
   Route,
   Routes,
   useLocation,
+  useNavigate,
 } from 'react-router-dom';
+
+import '@mysamyr/ui/styles.css';
 
 import { GameSubscriptions } from './components/GameSubscriptions.js';
 import {
@@ -20,6 +33,7 @@ import {
   Snackbar,
 } from './components/index.js';
 import { MainLayout } from './components/layout/MainLayout.js';
+import { RequireAuth } from './components/layout/RequireAuth.js';
 import { PATHS, getCatalogPath } from './constants/index.js';
 import { GameContainer } from './games/index.js';
 import {
@@ -28,11 +42,21 @@ import {
   useGameStatisticsRecorder,
   useGames,
   useGamesLoader,
+  useIdentitySync,
   useRoomSubscriptions,
   useTheme,
   useUnloadWarning,
   useUsername,
 } from './hooks/index.js';
+import {
+  ConfirmEmailChangePage,
+  ForgotPasswordPage,
+  ProfilePage,
+  ResetPasswordPage,
+  SignInPage,
+  SignUpPage,
+  VerifyEmailPage,
+} from './pages/Auth/index.js';
 import CatalogPage from './pages/Catalog/index.js';
 import GamePage from './pages/GamePage/index.js';
 import { applyAccentColor, applyTheme } from './utils/index.js';
@@ -48,12 +72,14 @@ function GamePlayPage() {
 }
 
 function AppContent() {
-  const { open: modalOpen, modal, requestCloseModal, showModal } = useModal();
+  const { modal, requestCloseModal, showModal } = useModal();
   const { open: snackbarOpen, message, closeSnackbar } = useSnackbar();
   const { currentRoom } = useRoom();
   const { activeGame } = useActiveGame();
   const { theme } = useTheme();
+  const { identity } = useIdentity();
   const { isValid: hasUsername } = useUsername();
+  const needsUsername = identity !== null && !hasUsername;
   const location = useLocation();
   const {
     games,
@@ -66,6 +92,8 @@ function AppContent() {
   const accentColor = gameMetadata?.color ?? GameColor.purple;
 
   useGamesLoader();
+
+  useIdentitySync();
 
   useRoomSubscriptions();
 
@@ -91,18 +119,17 @@ function AppContent() {
   }, [location.pathname, modal?.closeOnNavigate, requestCloseModal]);
 
   useEffect(() => {
-    if (hasUsername) {
+    if (!needsUsername) {
       return;
     }
-    if (modalOpen && modal?.component === ChangeNameModal) {
-      return;
-    }
-    showModal({
-      component: ChangeNameModal,
-      props: { required: true },
-      closeOnNavigate: false,
-    });
-  }, []);
+    showModal({ component: ChangeNameModal, closeOnNavigate: false });
+    return () => {
+      const { modal: activeModal, closeModal } = useModalStore.getState();
+      if (activeModal?.component === ChangeNameModal) {
+        closeModal();
+      }
+    };
+  }, [needsUsername, showModal]);
 
   if (gamesLoading && games.length === 0) {
     return (
@@ -146,22 +173,62 @@ function AppContent() {
       <Routes>
         <Route element={<MainLayout />}>
           <Route path={PATHS.CATALOG} element={<CatalogPage />} />
-          <Route path={PATHS.GAME_BOARD} element={<GamePlayPage />} />
-          <Route path={PATHS.GAME} element={<GamePage />} />
+          <Route path={PATHS.SIGN_IN} element={<SignInPage />} />
+          <Route path={PATHS.SIGN_UP} element={<SignUpPage />} />
+          <Route path={PATHS.VERIFY_EMAIL} element={<VerifyEmailPage />} />
+          <Route
+            path={PATHS.FORGOT_PASSWORD}
+            element={<ForgotPasswordPage />}
+          />
+          <Route path={PATHS.RESET_PASSWORD} element={<ResetPasswordPage />} />
+          <Route
+            path={PATHS.CONFIRM_EMAIL_CHANGE}
+            element={<ConfirmEmailChangePage />}
+          />
+          <Route path={PATHS.PROFILE} element={<ProfilePage />} />
+          <Route element={<RequireAuth />}>
+            <Route path={PATHS.GAME_BOARD} element={<GamePlayPage />} />
+            <Route path={PATHS.GAME} element={<GamePage />} />
+          </Route>
         </Route>
         <Route path="*" element={<Navigate to={getCatalogPath()} replace />} />
       </Routes>
 
       {snackbarOpen && <Snackbar message={message} onClose={closeSnackbar} />}
       <ModalHost />
+      <AuthNotifications />
     </>
+  );
+}
+
+function AppAuthProvider({ children }: { children: ReactNode }) {
+  const routerNavigate = useNavigate();
+  const { language } = useLanguage();
+
+  const navigate = useCallback(
+    (url: string) => {
+      void routerNavigate(url);
+    },
+    [routerNavigate]
+  );
+
+  return (
+    <AuthProvider
+      apiBaseUrl=""
+      locale={language === LanguageCode.UA ? 'uk' : 'en'}
+      navigate={navigate}
+    >
+      {children}
+    </AuthProvider>
   );
 }
 
 export default function App() {
   return (
     <BrowserRouter>
-      <AppContent />
+      <AppAuthProvider>
+        <AppContent />
+      </AppAuthProvider>
     </BrowserRouter>
   );
 }

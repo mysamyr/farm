@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 
-import { LOCAL_STORAGE_KEY } from '@game/client-core/constants';
 import { useLanguage, useRoom, useSnackbar } from '@game/client-core/hooks';
 import {
   emitEvent,
@@ -9,6 +8,7 @@ import {
   subscribe,
   unsubscribe,
 } from '@game/client-core/socket';
+import { useIdentityStore } from '@game/client-core/store';
 import { resolveErrorMessage } from '@game/client-core/utils';
 import {
   EVENTS,
@@ -115,11 +115,6 @@ export function useRoomSubscriptions(): void {
     const handleConnect = (): void => {
       setRejoinSettled(false);
 
-      const name = window.localStorage.getItem(LOCAL_STORAGE_KEY.USERNAME);
-      if (name) {
-        emitEvent(EVENTS.PLAYER_RENAME, { name });
-      }
-
       emitEvent(EVENTS.ROOM_REJOIN, null, res => {
         if (!active) return;
         if (res.ok && res.room) {
@@ -221,8 +216,8 @@ export function useRoomSubscriptions(): void {
     );
 
     listen(EVENTS.NOTIFICATION, ({ type, data }: ServerNotification): void => {
-      const name = window.localStorage.getItem(LOCAL_STORAGE_KEY.USERNAME);
-      const isCurrentUser = name === data;
+      const isCurrentUser =
+        useIdentityStore.getState().identity?.username === data;
 
       if (type === NOTIFICATION_TYPES.PLAYER_KICKED) {
         if (isCurrentUser) {

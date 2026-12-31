@@ -1,5 +1,6 @@
 export { useClickOutside } from './useClickOutside.js';
 export { useEscapeKey } from './useEscapeKey.js';
+export { useIdentity } from './useIdentity.js';
 export { useLanguage } from './useLanguage.js';
 export { useMediaQuery } from './useMediaQuery.js';
 export { useModal } from './useModal.js';

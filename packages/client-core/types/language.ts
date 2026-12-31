@@ -17,6 +17,8 @@ type ClientErrorKeys = {
   roomPasswordTooShort: string;
   roomPasswordTooLong: string;
   apiErrorOnCreatingRoom: string;
+  usernameSaveFailed: string;
+  signOutFailed: string;
 };
 
 type ErrorMessages = ClientErrorKeys & Record<ERROR, string>;
@@ -28,11 +30,14 @@ type ErrorMessages = ClientErrorKeys & Record<ERROR, string>;
 export type Translation = {
   errors: ErrorMessages;
   catalog: {
-    title: string;
     roomsCount: (count: number) => string;
     playersRange: (min: number, max: number) => string;
     empty: string;
-    singlePlayer: string;
+    registrationRequired: string;
+    singlePlayerSection: string;
+    multiplayerSection: string;
+    showMore: (count: number) => string;
+    showLess: string;
   };
   singlePlayer: {
     leaveRoom: string;
@@ -50,9 +55,13 @@ export type Translation = {
     description: string;
     placeholder: string;
     save: string;
+    saved: string;
   };
   header: {
-    setName: string;
+    signIn: string;
+    signUp: string;
+    profile: string;
+    signOut: string;
     leaveRoomConfirmation: string;
     changeLanguage: string;
     toggleTheme: string;

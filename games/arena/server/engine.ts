@@ -815,6 +815,11 @@ export function processPlayerTurn(
 ): TurnResult {
   const player = getActivePlayer(room)!;
   const skill = SKILLS[skillId];
+  const hpBefore = room.players.map(({ id, name, hp }) => ({
+    playerId: id,
+    playerName: name,
+    hp,
+  }));
 
   const effects: LogEffect[] = [];
   const ctx: TurnContext = { addEffect: e => effects.push(e) };
@@ -869,6 +874,12 @@ export function processPlayerTurn(
     playerName: player.name,
     skillId,
     effects,
+    hpBefore,
+    hpAfter: room.players.map(({ id, name, hp }) => ({
+      playerId: id,
+      playerName: name,
+      hp,
+    })),
     ...(hitsTarget ? { targetId: target!.id, targetName: target!.name } : {}),
   });
 

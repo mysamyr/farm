@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-import { reconnectSocket } from '@game/client-core/socket';
+import { connectSocket } from '@game/client-core/socket';
 import { ROOM_STATES } from '@game/shared/constants';
 
 import type { BaseRoom } from '@game/shared/types';
@@ -21,12 +21,12 @@ export function useUnloadWarning(currentRoom: BaseRoom | null): void {
 
     const onVisibilityChange = (): void => {
       if (document.visibilityState === 'visible') {
-        reconnectSocket();
+        connectSocket();
       }
     };
 
     const onOnline = (): void => {
-      reconnectSocket();
+      connectSocket();
     };
 
     window.addEventListener('beforeunload', onBeforeUnload);

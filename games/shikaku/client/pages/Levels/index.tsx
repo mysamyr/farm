@@ -1,18 +1,19 @@
 import { Button } from '@game/client-core/components';
 
-import appStyle from '../../App.module.css';
-import { IconButton, PageHeader } from '../../components/Icon.js';
-import { useShikakuTranslation } from '../../i18n/index.js';
+import { IconButton } from '../../components/Icon.js';
+import { PageHeader } from '../../components/PageHeader.js';
+import { useShikakuTranslation } from '../../hooks/useShikakuTranslation.js';
+import appStyle from '../../styles/Shikaku.module.css';
 import type { Level, Progress } from '../../types/index.js';
 
-import style from './levels.module.css';
+import style from './index.module.css';
 
 interface LevelsPageProps {
   levels: Level[];
   progress: Progress;
   customLevels: Level[];
   customLevelsUnavailable: boolean;
-  onPlay: (id: string) => void;
+  onPlay: (level: Level) => void;
   onCreate: () => void;
   onEdit: (level: Level) => void;
   onDelete: (level: Level) => void;
@@ -52,7 +53,7 @@ export function LevelsPage({
             disabled={!progress.unlocked.has(level.id)}
             title={level.name}
             aria-label={t.level(level.name)}
-            onClick={() => onPlay(level.id)}
+            onClick={() => onPlay(level)}
           >
             {index + 1}
           </Button>
@@ -72,7 +73,7 @@ export function LevelsPage({
               <IconButton
                 icon="play"
                 label={t.playLevel(level.name)}
-                onClick={() => onPlay(level.id)}
+                onClick={() => onPlay(level)}
               />
               <IconButton
                 icon="edit"

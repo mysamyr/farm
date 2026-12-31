@@ -1,44 +1,27 @@
-import { type SubmitEvent, type ReactElement, useState } from 'react';
+import { type SubmitEvent, type ReactElement } from 'react';
 
 import { Button } from '@game/client-core/components';
 import { ButtonVariant } from '@game/client-core/constants';
 import { useLanguage, useModal } from '@game/client-core/hooks';
 import { VALIDATION } from '@game/shared/constants';
 
-import { useUsername } from '../../hooks/index.js';
-import { isValidUsername } from '../../utils/index.js';
+import { useUsernameForm } from '../../hooks/index.js';
 
 import styles from './ChangeNameModal.module.css';
 
 function ChangeNameModal(): ReactElement {
   const { closeModal } = useModal();
   const { translation } = useLanguage();
-  const { username, setUsername } = useUsername();
-  const [draft, setDraft] = useState(username);
+  const { draft, setDraft, error, saving, isValid, save } = useUsernameForm();
   const t = translation.changeName;
 
-  const normalized = draft.trim();
-  const length = [...normalized].length;
-  const error =
-    normalized.length === 0
-      ? translation.errors.userNameTooShort
-      : length < VALIDATION.USER_NAME.MIN_LENGTH
-        ? translation.errors.userNameTooShort
-        : length > VALIDATION.USER_NAME.MAX_LENGTH
-          ? translation.errors.userNameTooLong
-          : null;
-
-  function onSubmit(event: SubmitEvent): void {
+  async function onSubmit(event: SubmitEvent): Promise<void> {
     event.preventDefault();
-    if (!isValidUsername(draft)) {
-      return;
-    }
-    setUsername(normalized);
-    closeModal();
+    if (await save()) closeModal();
   }
 
   return (
-    <form className={styles.container} onSubmit={onSubmit}>
+    <form className={styles.container} onSubmit={event => void onSubmit(event)}>
       <h3 className={styles.title}>{t.title}</h3>
       <p className={styles.description}>{t.description}</p>
       <label className={styles.label} htmlFor="change-name-input">
@@ -55,7 +38,11 @@ function ChangeNameModal(): ReactElement {
         maxLength={VALIDATION.USER_NAME.MAX_LENGTH}
         onChange={event => setDraft(event.target.value)}
       />
-      {error ? <p className={styles.error}>{error}</p> : null}
+      {error ? (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+      ) : null}
       <div className={styles.actions}>
         <Button
           type="button"
@@ -64,7 +51,7 @@ function ChangeNameModal(): ReactElement {
         >
           {translation.cancel}
         </Button>
-        <Button type="submit" disabled={!isValidUsername(draft)}>
+        <Button type="submit" disabled={saving || !isValid}>
           {t.save}
         </Button>
       </div>

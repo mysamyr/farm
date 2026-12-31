@@ -31,7 +31,6 @@ export const EVENTS = {
   ROOM_KICK: 'room:kick',
   ROOM_CLOSE: 'room:close',
   ROOM_REJOIN: 'room:rejoin',
-  PLAYER_RENAME: 'player:rename',
   CONNECT: 'connect',
   ROOMS_LIST: 'room:list',
   ROOM_CLOSED: 'room:closed',

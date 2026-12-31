@@ -7,7 +7,6 @@ import type { GameId, GameColor, ROOM_STATES } from '../constants/index.js';
 interface BaseGameMetadata {
   id: GameId;
   name: string;
-  emoji: string;
   color: GameColor;
 }
 
@@ -22,6 +21,12 @@ export interface SinglePlayerGameMetadata extends BaseGameMetadata {
 }
 
 export type GameMetadata = MultiplayerGameMetadata | SinglePlayerGameMetadata;
+
+/** The signed-in account; `username` is null until the user picks one. */
+export interface Profile {
+  id: string;
+  username: string | null;
+}
 
 export interface BasePlayer {
   id: string;

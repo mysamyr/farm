@@ -6,6 +6,5 @@ export function classNames(
 
 export function noop(): void {}
 
-export * from './identity.js';
 export * from './language.js';
 export * from './overlay.js';

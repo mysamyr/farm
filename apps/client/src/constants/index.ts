@@ -5,16 +5,26 @@ import {
 } from '@game/client-core/routing';
 import type { GameMetadata } from '@game/shared/types';
 import { isSinglePlayerGame } from '@game/shared/utils';
+import { DEFAULT_PAGES } from '@mysamyr/react';
 
 export const LOCAL_STORAGE_KEY = {
   THEME: 'farm:theme',
   STATISTICS: 'farm:statistics',
+  LEGACY_USERNAME: 'farm:username',
+  LEGACY_USER_ID: 'farm:userId',
 } as const;
 
 export const PATHS = {
   CATALOG: '/',
   GAME: '/:gameId',
   GAME_BOARD: '/:gameId/play/*',
+  SIGN_IN: DEFAULT_PAGES.signIn,
+  SIGN_UP: DEFAULT_PAGES.signUp,
+  VERIFY_EMAIL: DEFAULT_PAGES.verifyEmail,
+  FORGOT_PASSWORD: DEFAULT_PAGES.forgotPassword,
+  RESET_PASSWORD: DEFAULT_PAGES.resetPassword,
+  CONFIRM_EMAIL_CHANGE: DEFAULT_PAGES.confirmEmailChange,
+  PROFILE: DEFAULT_PAGES.profile,
 } as const;
 
 export function getCatalogPath(): string {

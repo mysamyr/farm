@@ -19,7 +19,7 @@
 }
 
 .card:hover {
-  z-index: var(--z-tooltip);
+  z-index: 4;
 }
 
 @media (hover: hover) {

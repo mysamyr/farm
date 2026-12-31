@@ -32,7 +32,8 @@ export function loggingMiddleware(
     const ms = Date.now() - start;
     log(LogLevel.DEBUG, 'http', {
       method: req.method,
-      url: req.url,
+      // Query strings may carry one-time tokens.
+      url: req.originalUrl.split('?', 1)[0],
       status: res.statusCode,
       ms,
     });

@@ -10,7 +10,6 @@ export const GAME_METADATA = {
   mode: 'multiplayer',
   id: GameId.farm,
   name: 'Super Farm',
-  emoji: '🐄',
   color: GameColor.orange,
   minPlayers: DEFAULT_CONFIG.minPlayers,
   maxPlayers: DEFAULT_CONFIG.maxPlayers,

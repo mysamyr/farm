@@ -30,7 +30,7 @@ import {
 import BattleLog from './components/BattleLog.js';
 import OpponentsZone from './components/OpponentsZone.js';
 import SelfPanel from './components/SelfPanel.js';
-import styles from './Fight.module.css';
+import styles from './index.module.css';
 
 type FightProps = {
   room: Room;

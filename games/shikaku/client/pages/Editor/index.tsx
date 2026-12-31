@@ -3,20 +3,20 @@ import type { CSSProperties, FormEvent, KeyboardEvent } from 'react';
 
 import { Button } from '@game/client-core/components';
 
-import appStyle from '../../App.module.css';
-import { PageHeader } from '../../components/Icon.js';
-import boardStyle from '../../features/board/board.module.css';
+import { PageHeader } from '../../components/PageHeader.js';
+import { useShikakuTranslation } from '../../hooks/useShikakuTranslation.js';
+import boardStyle from '../../styles/board.module.css';
+import appStyle from '../../styles/Shikaku.module.css';
+import type { Level } from '../../types/index.js';
 import {
   createCustomLevel,
   customLevelId,
   MAX_BOARD_SIZE,
   resizeCustomLevel,
   validateCustomLevel,
-} from '../../features/editor/model/custom-levels.js';
-import { useShikakuTranslation } from '../../i18n/index.js';
-import type { Level } from '../../types/index.js';
+} from '../../utils/editor/custom-levels.js';
 
-import style from './editor.module.css';
+import style from './index.module.css';
 
 interface EditorPageProps {
   level: Level | null;
@@ -156,10 +156,7 @@ export function EditorPage({
     setChecking(true);
     try {
       const solver = new Worker(
-        new URL(
-          '../../features/editor/model/solver.worker.ts',
-          import.meta.url
-        ),
+        new URL('../../workers/solver.worker.ts', import.meta.url),
         { type: 'module' }
       );
       worker.current = solver;
@@ -213,10 +210,23 @@ export function EditorPage({
       <PageHeader
         headingId="editor-heading"
         title={level ? t.editLevel : t.createLevel}
-        backLabel={t.cancel}
+        backLabel={t.back}
         onBack={onCancel}
       />
-      <p id="editor-hint">{t.editorHint}</p>
+      <ul id="editor-hint" className={style.editorLegend}>
+        <li>
+          <kbd>0-9</kbd>
+          <span>{t.numericLegend}</span>
+        </li>
+        <li>
+          <kbd>Backspace</kbd>
+          <span>{t.backspaceLegend}</span>
+        </li>
+        <li>
+          <kbd>Q</kbd>
+          <span>{t.unavailableLegend}</span>
+        </li>
+      </ul>
       <form
         aria-describedby="editor-hint"
         aria-busy={checking || undefined}

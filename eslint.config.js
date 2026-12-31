@@ -7,7 +7,13 @@ import tseslint from 'typescript-eslint';
 
 export default defineConfig(
   {
-    ignores: ['**/dist/**', '**/node_modules/**', 'assets/**'],
+    ignores: [
+      '**/dist/**',
+      '**/generated/**',
+      '**/node_modules/**',
+      'assets/**',
+      'coverage/**',
+    ],
   },
   {
     files: ['**/*.{ts,tsx}'],
@@ -78,6 +84,13 @@ export default defineConfig(
       'import/no-unresolved': 'off',
       'import/no-cycle': 'warn',
       'import/no-self-import': 'error',
+    },
+  },
+  {
+    files: ['**/*.test.{ts,tsx}'],
+    rules: {
+      // `expect(mock.method)` never calls the method.
+      '@typescript-eslint/unbound-method': 'off',
     },
   },
   // {

@@ -9,6 +9,7 @@ import {
 } from '@game/client-core/components';
 import { ButtonVariant, LANGUAGES_CONFIG } from '@game/client-core/constants';
 import {
+  useIdentity,
   useLanguage,
   useModal,
   useRoom,
@@ -19,11 +20,13 @@ import { emitEvent, getSocketId } from '@game/client-core/socket';
 import { resolveErrorMessage } from '@game/client-core/utils';
 import { EVENTS, ROOM_STATES } from '@game/shared/constants';
 import { isMultiplayerGame } from '@game/shared/utils';
-import { Link, useLocation } from 'react-router-dom';
+import { useAuth } from '@mysamyr/react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import {
   getCatalogPath,
   isGameBoardPathname,
+  PATHS,
   Theme,
 } from '../../constants/index.js';
 import {
@@ -31,9 +34,7 @@ import {
   useConnection,
   useGameConfig,
   useTheme,
-  useUsername,
 } from '../../hooks/index.js';
-import ChangeNameModal from '../modals/ChangeNameModal.js';
 import SiteRulesModal from '../modals/SiteRulesModal.js';
 import StatisticsModal from '../modals/StatisticsModal.js';
 
@@ -47,12 +48,14 @@ type HeaderProps = {
 export function Header({ additionalActions }: HeaderProps): ReactElement {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
 
   const { online } = useConnection();
   const { showModal } = useModal();
   const { setLanguage, translation } = useLanguage();
   const { theme, setTheme } = useTheme();
-  const { username } = useUsername();
+  const { isLoaded, isSignedIn, signOut } = useAuth();
+  const { identity } = useIdentity();
   const { activeGame, cleanupCurrentIdleRoom } = useActiveGame();
   const { currentRoom } = useRoom();
   const { isSpectator } = useRoomRole();
@@ -69,7 +72,6 @@ export function Header({ additionalActions }: HeaderProps): ReactElement {
     currentRoom?.game === activeGame;
   const isRunningGame = isInRoom && currentRoom?.state === ROOM_STATES.RUNNING;
   const spectatorCount = currentRoom?.spectators.length ?? 0;
-  const displayName = username.trim() || headerT.setName;
   const isLightTheme = theme === Theme.LIGHT;
   const isRoomOwner = currentRoom?.ownerId === getSocketId();
 
@@ -97,9 +99,24 @@ export function Header({ additionalActions }: HeaderProps): ReactElement {
     showModal({ component: helpModal });
   }
 
-  function openChangeName() {
+  function openPage(path: string) {
     closeSidebar();
-    showModal({ component: ChangeNameModal });
+    void navigate(path);
+  }
+
+  async function handleSignOut() {
+    closeSidebar();
+    if (currentRoom) {
+      // Leave now; otherwise the seat is held for the reconnect grace period.
+      emitEvent(EVENTS.ROOM_LEAVE, { roomId: currentRoom.id });
+    }
+    void navigate(getCatalogPath());
+    try {
+      await signOut();
+    } catch (error) {
+      console.warn('Sign out failed', error);
+      showSnackbar(translation.errors.signOutFailed);
+    }
   }
 
   function openStatistics() {
@@ -191,7 +208,7 @@ export function Header({ additionalActions }: HeaderProps): ReactElement {
                 handleRematch();
               }}
             >
-              🔄 {translation.postGame.rematch}
+              {translation.postGame.rematch}
             </Button>
             {isRoomOwner && (
               <Button
@@ -199,7 +216,7 @@ export function Header({ additionalActions }: HeaderProps): ReactElement {
                 className={styles.sidebarControl}
                 onClick={openReturnToLobbyConfirm}
               >
-                🏠 {inGameT.lobby}
+                {inGameT.lobby}
               </Button>
             )}
           </>
@@ -230,21 +247,23 @@ export function Header({ additionalActions }: HeaderProps): ReactElement {
         >
           Game Hub
         </Link>
-        <div className={styles.onlineIndicator}>
-          <span className={styles.dot} />
-          <span>{headerT.online(online)}</span>
-          {isRunningGame && spectatorCount > 0 && (
-            <span
-              className={styles.spectatorCount}
-              role="img"
-              aria-label={headerT.spectators(spectatorCount)}
-              title={headerT.spectators(spectatorCount)}
-            >
-              <EyeIcon />
-              {spectatorCount}
-            </span>
-          )}
-        </div>
+        {identity && (
+          <div className={styles.onlineIndicator}>
+            <span className={styles.dot} />
+            <span>{headerT.online(online)}</span>
+            {isRunningGame && spectatorCount > 0 && (
+              <span
+                className={styles.spectatorCount}
+                role="img"
+                aria-label={headerT.spectators(spectatorCount)}
+                title={headerT.spectators(spectatorCount)}
+              >
+                <EyeIcon />
+                {spectatorCount}
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       <Button
@@ -258,19 +277,38 @@ export function Header({ additionalActions }: HeaderProps): ReactElement {
       <Sidebar open={sidebarOpen} onOpen={openSidebar} onClose={closeSidebar}>
         <div className={styles.sidebarContent}>
           <div className={styles.sidebarSection}>
-            <Button
-              variant={ButtonVariant.TEXT}
-              className={styles.sidebarControl}
-              title={translation.changeName.title}
-              onClick={openChangeName}
-            >
-              {displayName}
-            </Button>
+            {isLoaded && !isSignedIn && (
+              <div className={styles.sidebarAuthRow}>
+                <Button
+                  variant={ButtonVariant.SECONDARY}
+                  className={`${styles.sidebarAuth} ${styles.sidebarAuthButton}`}
+                  onClick={() => openPage(PATHS.SIGN_IN)}
+                >
+                  {headerT.signIn}
+                </Button>
+                <Button
+                  variant={ButtonVariant.SECONDARY}
+                  className={`${styles.sidebarAuth} ${styles.sidebarAuthButton}`}
+                  onClick={() => openPage(PATHS.SIGN_UP)}
+                >
+                  {headerT.signUp}
+                </Button>
+              </div>
+            )}
+            {isSignedIn && (
+              <Button
+                variant={ButtonVariant.SECONDARY}
+                className={`${styles.sidebarAuth} ${styles.sidebarControl}`}
+                onClick={() => openPage(PATHS.PROFILE)}
+              >
+                {headerT.profile}
+              </Button>
+            )}
 
             <Dropdown
               triggerVariant={ButtonVariant.SECONDARY}
               triggerTitle={headerT.changeLanguage}
-              trigger={`🌐 ${headerT.language}`}
+              trigger={headerT.language}
               items={languageItems}
               align="left"
               triggerClassName={styles.sidebarControl}
@@ -282,9 +320,7 @@ export function Header({ additionalActions }: HeaderProps): ReactElement {
               title={headerT.toggleTheme}
               onClick={toggleTheme}
             >
-              {isLightTheme
-                ? '🌙' + ' ' + headerT.darkMode
-                : '☀️' + ' ' + headerT.lightMode}
+              {isLightTheme ? headerT.darkMode : headerT.lightMode}
             </Button>
 
             <Button
@@ -293,7 +329,7 @@ export function Header({ additionalActions }: HeaderProps): ReactElement {
               title={translation.statistics.navigationLabel}
               onClick={openStatistics}
             >
-              {`📊 ${translation.statistics.navigationLabel}`}
+              {translation.statistics.navigationLabel}
             </Button>
 
             <Button
@@ -303,10 +339,21 @@ export function Header({ additionalActions }: HeaderProps): ReactElement {
               onClick={openHelp}
               disabled={!helpModal}
             >
-              {`❓ ${headerT.rules}`}
+              {headerT.rules}
             </Button>
 
             {renderExtraActions()}
+
+            {isSignedIn && (
+              <Button
+                variant={ButtonVariant.SECONDARY}
+                className={`${styles.sidebarControl} ${styles.sidebarSignOut}`}
+                onClick={() => void handleSignOut()}
+                disabled={currentRoom?.state === ROOM_STATES.RUNNING}
+              >
+                {headerT.signOut}
+              </Button>
+            )}
           </div>
         </div>
       </Sidebar>

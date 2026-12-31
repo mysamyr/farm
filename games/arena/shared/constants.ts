@@ -12,7 +12,6 @@ export const GAME_METADATA = {
   mode: 'multiplayer',
   id: GameId.arena,
   name: 'Arena',
-  emoji: '⚔️',
   color: GameColor.blue,
   minPlayers: DEFAULT_CONFIG.minPlayers,
   maxPlayers: DEFAULT_CONFIG.maxPlayers,

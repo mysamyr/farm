@@ -1,0 +1,15 @@
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.save {
+  justify-self: end;
+}
+
+/* Matches the full-width buttons of the auth package on small screens. */
+@media (max-width: 639px) {
+  .save {
+    justify-self: stretch;
+  }
+}

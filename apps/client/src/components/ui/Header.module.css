@@ -80,3 +80,27 @@
   text-align: left;
   justify-content: flex-start;
 }
+
+.sidebarAuthRow {
+  display: flex;
+  gap: 8px;
+}
+
+.sidebarAuthButton {
+  flex: 1;
+  max-width: none;
+}
+
+.sidebarAuth {
+  background-color: var(--pc-blue-50);
+  color: var(--pc-blue-500);
+}
+
+:global([data-theme='dark']) .sidebarAuth {
+  background-color: var(--pc-blue-800);
+}
+
+.sidebarSignOut {
+  background-color: var(--status-error-soft);
+  color: var(--status-error);
+}

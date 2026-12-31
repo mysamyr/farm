@@ -1,2 +1,4 @@
 .husky
 package-lock.json
+generated
+coverage
